@@ -1,4 +1,4 @@
-# NBA Analytics — V0.2
+# NBA Analytics — V0.4
 
 Aplicação local para registrar e analisar uma campanha pessoal no NBA 2K.
 Projeto de aprendizado: Python, Streamlit, SQLite, testes e Git.
@@ -46,6 +46,24 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 - `data/games_2003-04_v02.db`: banco utilizado pela V0.2.
 - `data/`: dados pessoais fora do Git por padrão.
 
+## Demonstração privada na nuvem
+
+O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
+Ele usa somente os CSVs aprovados da pasta `demo_data/` e não acessa o banco
+SQLite local. Os painéis e filtros funcionam normalmente, mas não há cadastro ou
+exclusão de partidas na demonstração.
+
+Para testar localmente a mesma versão da nuvem:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run demo_app.py --server.address 127.0.0.1 --server.port 8502 --browser.gatherUsageStats false
+```
+
+Configuração da hospedagem: repositório privado `matheus-barross/nba-analytics`,
+branch `main`, arquivo de entrada `demo_app.py` e Python 3.13. O acesso deve ser
+restrito aos e-mails convidados pelo proprietário no Streamlit. Não há chaves
+de API nem credenciais no repositório.
+
 ## Regras e fonte dos dados
 
 - Uma campanha: Lakers, temporada 2003–04.
@@ -62,4 +80,4 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 
 ## Próximas etapas
 
-GitHub privado, versão demonstrativa hospedada, edição de partidas, outras campanhas e esportes.
+Validação da demonstração hospedada, feedback dos convidados, edição de partidas e outras campanhas.
