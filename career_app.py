@@ -6,7 +6,8 @@ import streamlit as st
 
 from career_core import (PHASES, load_career, team_summary, player_summary,
                          paired_summary, highlight_ranking, season_summary)
-from career_ui import GOLD, PURPLE, BLUE, GREEN, LABELS, BASE, fmt, metrics, table, timeline
+from career_ui import (GOLD, PURPLE, BLUE, GREEN, LABELS, BASE, fmt, metrics, table, timeline,
+                       apply_style, hero_html, award_cards_html, best_game_html, render_chart)
 from rivalry_core import rival_ranking
 from rivalry_views import franchise_view, rival_history
 
@@ -17,9 +18,12 @@ def overview(games, all_games):
              ("Aproveitamento", fmt(s["win_rate"], suffix="%"))])
     metrics([("Pontos marcados / jogo", fmt(s["points_for"])), ("Pontos sofridos / jogo", fmt(s["points_against"])),
              ("Saldo médio", fmt(s["margin"]))])
-    timeline(games, {"team_points": "Seu time", "opp_points": "Adversário"}, "Evolução dos placares", "Pontos", [GOLD, PURPLE])
     cumulative = games.assign(win_rate=games.result.eq("W").expanding().mean() * 100)
-    timeline(cumulative, {"win_rate": "Aproveitamento"}, "Aproveitamento acumulado no recorte", "%", [GREEN])
+    left, right = st.columns([1.25, 1], gap="medium", wrap=True)
+    with left:
+        timeline(games, {"team_points": "Seu time", "opp_points": "Adversário"}, "Evolução dos placares", "Pontos", [GOLD, PURPLE])
+    with right:
+        timeline(cumulative, {"win_rate": "Aproveitamento"}, "Aproveitamento acumulado no recorte", "%", [GREEN])
     st.subheader("Histórico de partidas")
     table(games, ["season", "team", *[c for c in BASE if c != "season"]], {**BASE, "team": "Equipe"})
     st.subheader("Campanhas da carreira")
@@ -46,8 +50,11 @@ def player_view(games):
     metrics([("Triple-double (PTS/REB/AST)", int(trio.ge(10).all(axis=1).sum())),
              ("Quadruple-double (PTS/REB/AST/BLK)", int(quadruple.ge(10).all(axis=1).sum()))])
     st.caption(f"Contagem com dados completos: {len(trio)} jogos para triple-double e {len(quadruple)} para quadruple-double. FG% = cestas convertidas / tentadas no recorte; médias desconsideram os campos vazios.")
-    timeline(games, {"player_points": "Pontos"}, "Pontos por partida", "Pontos", [GOLD])
-    timeline(games, {"player_rebounds": "Rebotes", "player_assists": "Assistências"}, "Rebotes e assistências", "Por partida", [PURPLE, BLUE])
+    left, right = st.columns(2, gap="medium", wrap=True)
+    with left:
+        timeline(games, {"player_points": "Pontos"}, "Pontos por partida", "Pontos", [GOLD])
+    with right:
+        timeline(games, {"player_rebounds": "Rebotes", "player_assists": "Assistências"}, "Rebotes e assistências", "Por partida", [PURPLE, BLUE])
     timeline(games, {"player_impact": "Impacto"}, "Impacto individual registrado", "Impacto", [GOLD])
     st.subheader("Estatísticas por jogo")
     g = games.assign(fg_pct=games.player_fgm.div(games.player_fga.where(games.player_fga.gt(0))) * 100)
@@ -106,7 +113,7 @@ def highlights(games, role):
         chart = alt.Chart(top).mark_bar(color=GOLD, cornerRadiusEnd=4).encode(
             x=alt.X("score:Q", title="Score MVP"), y=alt.Y("name:N", sort="-x", title=None),
             tooltip=[alt.Tooltip("name:N", title="Companheiro"), alt.Tooltip("score:Q", title="Score", format=".1f"), alt.Tooltip("games:Q", title="Destaques"), alt.Tooltip("impact:Q", title="Impacto médio", format=".1f")]).properties(height=max(170, min(10, len(top))*32))
-        st.altair_chart(chart, width="stretch")
+        render_chart(chart)
     sort_options = {"Score MVP" if companion else "Score combinado": ("score", False), "Destaques": ("games", False), "Impacto médio": ("impact", False), "Pontos/jogo": ("points", False)}
     if not companion:
         sort_options.update({"Mais derrotas do meu time": ("losses", False), "Menor aproveitamento do meu time": ("team_win_rate", True),
@@ -136,7 +143,7 @@ def highlights(games, role):
                     tooltip=[alt.Tooltip("name:N", title="Rival"), alt.Tooltip("games:Q", title="Destaques"),
                              alt.Tooltip(f"{column}:Q", title=rankcols[column], format=".1f")]
                 ).properties(height=max(150, len(top) * 30), title=f"Rivais em destaque · {ranking_sort}")
-                st.altair_chart(chart, width="stretch")
+                render_chart(chart)
         table(ranked, list(rankcols), rankcols)
     st.subheader("Comparação individual")
     ordered_names = ranked.name.tolist() + [n for n in rank.name.tolist() if n not in set(ranked.name)]
@@ -160,13 +167,18 @@ def highlights(games, role):
 def trophy_room(games, awards):
     st.caption("Legado de toda a carreira, independente dos filtros de partidas. Prêmios são atualizados separadamente dos jogos e somente após confirmação.")
     earned = awards[awards.status.eq("Conquistado")]
-    metrics([(label, int(earned.award.eq(award).sum())) for award, label in [
-        ("Campeão da NBA", "Títulos NBA"), ("MVP", "MVPs"), ("DPOY", "DPOYs"), ("MVP das Finais", "Finals MVP"), ("ROY", "ROY")]])
+    with st.container(key="trophy_gallery"):
+        metrics([(label, int(earned.award.eq(award).sum())) for award, label in [
+            ("Campeão da NBA", "Títulos NBA"), ("MVP", "MVPs"), ("DPOY", "DPOYs"), ("MVP das Finais", "Finals MVP"), ("ROY", "ROY")]],
+            icons={"Títulos NBA": ":material/emoji_events:", "MVPs": ":material/star:", "DPOYs": ":material/shield:", "Finals MVP": ":material/workspace_premium:", "ROY": ":material/military_tech:"})
     st.subheader("Conquistas por temporada")
     for season in sorted(awards.season.unique(), reverse=True):
         with st.expander(season, expanded=True):
             rows = awards[awards.season.eq(season)]
-            table(rows, ["award", "category", "status", "context"], {"award": "Conquista", "category": "Tipo", "status": "Situação", "context": "Contexto"})
+            st.html(award_cards_html(rows))
+    with st.expander("Tabela completa de conquistas"):
+        table(awards.sort_values("season", ascending=False, kind="stable"), ["season", "award", "category", "status", "context"],
+              {**BASE, "award": "Conquista", "category": "Tipo", "status": "Situação", "context": "Contexto"})
     st.subheader("Companheiro MVP por temporada")
     champions = []
     for season, group in games.groupby("season"):
@@ -191,7 +203,7 @@ def trophy_room(games, awards):
     if not best.empty:
         row = best.iloc[0]
         st.subheader("Maior atuação registrada")
-        st.write(f"**{row.opponent} · {row.season} · {row.phase} · Jogo {row.game}**")
+        st.html(best_game_html(row))
         metrics([("Impacto", fmt(row.player_impact)), ("Pontos", fmt(row.player_points, 0)), ("Rebotes", fmt(row.player_rebounds, 0)), ("Assistências", fmt(row.player_assists, 0))])
     for phase in PHASES:
         st.subheader(f"Top 5 por impacto — {phase}")
@@ -200,28 +212,26 @@ def trophy_room(games, awards):
     st.caption("Recordes calculados diretamente dos campos numéricos do histórico; não incluem partidas de eventos que não estejam registradas no histórico.")
 
 
-def main():
-    st.set_page_config(page_title="NBA Analytics | Carreira", page_icon="🏀", layout="wide")
-    st.title("NBA Analytics")
-    games, awards = load_career()
+def render_dashboard(games, awards):
     seasons = sorted(games.season.unique(), reverse=True)
     latest = games[games.season.eq(seasons[0])]
     last = latest.iloc[-1]
-    st.caption(f"MATHEUS BARROS · {last.team.upper()} · MYCAREER ERAS")
-    c1, c2, c3, c4 = st.columns([1, 1, 1.5, 1])
-    season = c1.selectbox("Temporada", seasons + ["Todas"], key="filter_season")
+    st.html(hero_html(last))
+    with st.container(border=True, key="career_filters"):
+        c1, c2, c3, c4 = st.columns([1, 1, 1.5, 1], gap="small", wrap=True)
+        season = c1.selectbox("Temporada", seasons + ["Todas"], key="filter_season")
+        phase = c2.selectbox("Fase", ["Todas"] + PHASES, key="filter_phase")
+        opponent = c3.selectbox("Adversário", ["Todos"] + sorted(games.opponent.unique()), key="filter_opponent")
+        venue = c4.selectbox("Mando", ["Todos", "Casa", "Fora", "Não informado"], key="filter_venue")
     chosen = games if season == "Todas" else games[games.season.eq(season)]
-    phase = c2.selectbox("Fase", ["Todas"] + PHASES, key="filter_phase")
     if phase != "Todas":
         chosen = chosen[chosen.phase.eq(phase)]
-    opponent = c3.selectbox("Adversário", ["Todos"] + sorted(games.opponent.unique()), key="filter_opponent")
-    venue = c4.selectbox("Mando", ["Todos", "Casa", "Fora", "Não informado"], key="filter_venue")
     if venue != "Todos":
         chosen = chosen[chosen.venue.eq(venue)]
     franchise_scope = chosen
     if opponent != "Todos":
         chosen = chosen[chosen.opponent.eq(opponent)]
-    st.caption(f"{len(chosen)} partidas no recorte · Último registro da carreira: {last.season} · {last.phase} #{last.game} vs {last.opponent}")
+    st.caption(f"{len(chosen)} partidas no recorte · {len(games)} partidas na carreira")
     tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus"])
     for tab, view in zip([tabs[0], tabs[1], tabs[2], tabs[4]], [lambda: overview(chosen, games), lambda: player_view(chosen), lambda: highlights(chosen, "rival"), lambda: highlights(chosen, "companion")]):
         with tab:
@@ -237,7 +247,15 @@ def main():
     with tabs[5]:
         trophy_room(games, awards)
     st.divider()
-    st.caption("V0.7 · Snapshot da planilha de carreira · Somente leitura · Sem API ou IA integrada")
+    st.caption("NBA Analytics V0.8 · Snapshot da planilha de carreira · Somente leitura")
+
+
+def main():
+    st.set_page_config(page_title="NBA Analytics | Carreira", page_icon="🏀", layout="wide", initial_sidebar_state="collapsed")
+    apply_style()
+    games, awards = load_career()
+    with st.container(key="career_root"):
+        render_dashboard(games, awards)
 
 
 if __name__ == "__main__":

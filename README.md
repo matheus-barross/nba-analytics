@@ -1,4 +1,4 @@
-# NBA Analytics - V0.7
+# NBA Analytics - V0.8
 
 Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
 Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
@@ -13,6 +13,22 @@ Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
 - Snapshot proveniente da planilha pessoal de carreira. A planilha continua sendo
   a fonte de registro; o painel é somente leitura. Novos jogos podem ser incorporados
   com o atualizador local da V0.6.
+
+## Identidade visual (V0.8)
+
+- Tema escuro original em roxo e dourado, inspirado no basquete e na equipe
+  da carreira, sem reproduzir a identidade gráfica oficial da NBA ou dos Lakers.
+- Cabeçalho com o último jogo registrado (placar, adversário, fase e resultado),
+  independente do recorte dos filtros; indicadores em cartões nativos.
+- Gráficos com hierarquia, bordas e tipografia consistentes; tabelas com primeira
+  coluna textual fixada para auxiliar a consulta em telas estreitas.
+- Sala de troféus com cartões de estado e contexto; contadores incluem apenas
+  conquistas confirmadas. A tabela completa continua disponível para consulta.
+- Layout responsivo: filtros e indicadores em duas colunas nas telas estreitas,
+  painéis de gráficos empilhados e navegação horizontal pelas abas.
+- Tema definido em `.streamlit/config.toml`, CSS local em `assets/career.css`.
+  Não há fontes externas, imagens remotas, JavaScript personalizado ou instalação
+  adicional. O importador, os dados, os filtros e os cálculos permanecem intactos.
 
 ## Rivalidades e franquias (V0.7)
 
@@ -122,6 +138,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 - `career_core.py`: validação, métricas, rankings e comparações equivalentes.
 - `rivalry_core.py`: rankings de franquias, sequências, comparações e métricas pareadas de rivais.
 - `rivalry_views.py` e `career_ui.py`: visualizações históricas e componentes visuais compartilhados.
+- `.streamlit/config.toml` e `assets/career.css`: tema e adaptação visual do painel.
 - `career_import.py`: leitura da exportação CSV, prévia, validação, fusão e backup.
 - `update_app.py` e `Atualizar_NBA.cmd`: atualizador visual exclusivamente local.
 - `career_data/games.csv` e `career_data/awards.csv`: snapshot aprovado para uso privado.
@@ -139,7 +156,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração privada na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-A V0.7 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+A V0.8 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
 SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
 para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 
@@ -191,5 +208,6 @@ de API nem credenciais no repositório.
 
 ## Próximas etapas
 
-Incorporar novas rodadas dos playoffs usando o atualizador, coletar feedback da
-hospedagem privada e criar uma identidade visual própria para o painel (V0.8).
+Incorporar novas rodadas dos playoffs usando o atualizador, validar a apresentação
+em dispositivos reais, coletar feedback da hospedagem privada e preparar o
+fechamento da V1.0 com documentação e testes de regressão.

@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from career_core import team_summary, player_summary
-from career_ui import GOLD, PURPLE, RED, GREEN, BASE, LABELS, fmt, metrics, table
+from career_ui import GOLD, PURPLE, RED, GREEN, BASE, LABELS, fmt, metrics, table, render_chart
 from rivalry_core import franchise_ranking, franchise_splits, recorded_streak, performance_vs_others, rival_splits
 
 
@@ -28,7 +28,7 @@ def margin_chart(matches):
                  alt.Tooltip("team_points:Q", title="Seu time"), alt.Tooltip("opp_points:Q", title="Adversário"),
                  alt.Tooltip("margin:Q", title="Saldo"), alt.Tooltip("player_points:Q", title="Seus pontos")],
     ).properties(height=240, title="Saldo em cada confronto")
-    st.altair_chart(chart, width="stretch")
+    render_chart(chart)
 
 
 def franchise_view(scope, global_opponent):
@@ -63,7 +63,7 @@ def franchise_view(scope, global_opponent):
                          alt.Tooltip("wins:Q", title="Vitórias"), alt.Tooltip("losses:Q", title="Derrotas"),
                          alt.Tooltip(f"{column}:Q", title=SUMMARY_LABELS[column], format=".1f")],
             ).properties(height=max(160, len(top) * 30), title=f"Até 10 franquias · {order}")
-            st.altair_chart(chart, width="stretch")
+            render_chart(chart)
         table(ranked, ["opponent", *SUMMARY_COLS, "rival_recorded"], SUMMARY_LABELS)
     st.caption("Dificuldade = indicador escolhido, não uma classificação absoluta. Poucos jogos podem distorcer médias e aproveitamento; use o mínimo de jogos para controlar a amostra.")
     if scope.season.nunique() > 1:
@@ -79,7 +79,7 @@ def franchise_view(scope, global_opponent):
             rect = grid.mark_rect(stroke="#4B4B55", strokeWidth=0.5).encode(
                 color=alt.Color("win_rate:Q", title="Aprov. (%)", scale=alt.Scale(domain=[0, 100], range=["#4C1D95", GOLD]), legend=alt.Legend(orient="bottom")))
             labels = grid.mark_text(fontWeight="bold", fontSize=11).encode(text="record:N", color=alt.condition("datum.win_rate >= 55", alt.value("#211735"), alt.value("#FFFFFF")))
-            st.altair_chart((rect + labels).properties(height=max(100, len(rank) * 22)), width="stretch")
+            render_chart((rect + labels).properties(height=max(100, len(rank) * 22)))
             st.caption("V–D em cada célula; espaços vazios significam que não há confrontos registrados. O mapa considera todas as franquias do recorte, inclusive abaixo do mínimo do ranking.")
     with st.expander("Desempenho por mando no recorte"):
         all_venues = franchise_splits(scope, ["venue"])
@@ -166,7 +166,7 @@ def rival_history(matches, name):
             color=alt.Color("athlete:N", scale=alt.Scale(domain=["Matheus", f"Rival: {name}"], range=[GOLD, PURPLE]), legend=alt.Legend(title=None, orient="bottom")),
             tooltip=[alt.Tooltip("context:N", title="Contexto"), alt.Tooltip("athlete:N", title="Jogador"), alt.Tooltip("PPG:Q", format=".1f"), alt.Tooltip("n_points:Q", title="Jogos comparáveis")]
         ).properties(height=max(140, int(split.n_points.gt(0).sum()) * 68), title="Pontos nos duelos por temporada e fase")
-        st.altair_chart(chart, width="stretch")
+        render_chart(chart)
     labels = {**SUMMARY_LABELS, "games": "Destaques", "player_points": "Seu PPG", "rival_points": "PPG rival", "delta_points": "Dif. PPG", "n_points": "Jogos PPG",
               "player_fg_pct": "Seu FG (%)", "rival_fg_pct": "FG rival (%)", "n_fg_pct": "Jogos FG", "player_impact": "Seu impacto", "rival_impact": "Impacto rival", "n_impact": "Jogos impacto"}
     fields = ["games", "wins", "losses", "player_points", "rival_points", "delta_points", "n_points", "player_fg_pct", "rival_fg_pct", "n_fg_pct", "player_impact", "rival_impact", "n_impact"]

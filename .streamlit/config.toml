@@ -1,0 +1,25 @@
+[theme]
+base = "dark"
+primaryColor = "#F4C759"
+backgroundColor = "#100D17"
+secondaryBackgroundColor = "#1D172A"
+textColor = "#F5F1FA"
+borderColor = "#403451"
+dataframeBorderColor = "#352B45"
+dataframeHeaderBackgroundColor = "#271E36"
+dataframeHeaderTextColor = "#E1D6ED"
+linkColor = "#EFC55E"
+greenColor = "#5CC49D"
+redColor = "#F08080"
+yellowColor = "#F4C759"
+violetColor = "#A78BFA"
+blueColor = "#65B5E8"
+font = "sans serif"
+baseFontSize = 15
+metricValueFontSize = "1.8rem"
+metricValueFontWeight = 700
+headingFontWeights = [750, 700, 650, 650, 600, 600]
+baseRadius = "0.75rem"
+buttonRadius = "0.65rem"
+showWidgetBorder = true
+chartCategoricalColors = ["#F4C759", "#A78BFA", "#65B5E8", "#5CC49D", "#F08080", "#E498C8"]

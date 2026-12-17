@@ -1,5 +1,8 @@
 """Elementos visuais compartilhados entre os painéis de carreira."""
 
+from html import escape
+from pathlib import Path
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -24,9 +27,10 @@ def fmt(value, digits=1, suffix=""):
     return f"{value:.{digits}f}".replace(".", ",") + suffix
 
 
-def metrics(items):
-    for col, (label, value) in zip(st.columns(len(items)), items):
-        col.metric(label, value)
+def metrics(items, icons=None):
+    icons = icons or {}
+    for col, (label, value) in zip(st.columns(len(items), gap="small", wrap=True), items):
+        col.metric(label, value, border=True, icon=icons.get(label))
 
 
 def table(frame, columns, labels=None):
@@ -34,7 +38,67 @@ def table(frame, columns, labels=None):
     shown = frame.loc[:, columns].rename(columns=labels)
     config = {c: st.column_config.NumberColumn(c, format="%.1f")
               for c in shown.select_dtypes(include="float").columns}
-    st.dataframe(shown, hide_index=True, width="stretch", column_config=config)
+    if len(shown.columns) and pd.api.types.is_string_dtype(shown.iloc[:, 0]):
+        first = shown.columns[0]
+        config[first] = st.column_config.TextColumn(first, pinned=True)
+    st.dataframe(shown, hide_index=True, width="stretch", column_config=config, row_height=34)
+
+
+def apply_style():
+    # CSS vendorizado e local. st.html sanitiza o conteúdo e não habilita JavaScript.
+    st.html(Path(__file__).resolve().parent / "assets" / "career.css")
+
+
+def hero_html(last):
+    """Cabeçalho original, com os dados do último jogo de toda a carreira."""
+    team = escape(str(last.team))
+    opponent = escape(str(last.opponent))
+    phase = escape(str(last.phase))
+    season = escape(str(last.season))
+    game = int(last.game)
+    result_label = "Vitória" if last.result == "W" else "Derrota"
+    result_class = "win" if last.result == "W" else "loss"
+    return f"""<section class="nba-hero" aria-label="NBA Analytics e último jogo registrado">
+      <div class="nba-brand">
+        <h1>NBA <span>Analytics</span></h1>
+        <p class="nba-person">Matheus Barros</p>
+        <p class="nba-team">{team} · MyCareer Eras</p>
+      </div>
+      <div class="nba-last-game">
+        <div class="nba-last-label">Último jogo registrado</div>
+        <div class="nba-last-context">{season} · {phase} #{game}</div>
+        <div class="nba-score-row"><span class="nba-score" aria-label="Seu time {int(last.team_points)}; adversário {int(last.opp_points)}"><strong>{int(last.team_points)}</strong> – {int(last.opp_points)}</span><span class="nba-result {result_class}">{result_label}</span></div>
+        <div class="nba-last-opponent">vs. {opponent}</div>
+      </div>
+    </section>"""
+
+
+def award_cards_html(rows):
+    """Gera cartões de conquistas somente a partir dos registros confirmados/status."""
+    css_status = {"Conquistado": "earned", "Em disputa": "pending", "Não conquistado": "missed"}
+    cards = []
+    for row in rows.itertuples(index=False):
+        status = str(row.status)
+        context = "" if pd.isna(row.context) else escape(str(row.context))
+        category = "" if pd.isna(row.category) else escape(str(row.category))
+        cards.append(f'<article class="nba-award-card {css_status.get(status, "missed")}"><div class="nba-award-name">{escape(str(row.award))}</div><div class="nba-award-status">{escape(status)}<span class="nba-award-type"> · {category}</span></div><div class="nba-award-context">{context}</div></article>')
+    return '<section class="nba-awards-grid" aria-label="Conquistas da temporada">' + "".join(cards) + "</section>"
+
+
+def best_game_html(row):
+    context = f"{row.season} · {row.phase} · Jogo {int(row.game)}"
+    result = "Vitória" if row.result == "W" else "Derrota"
+    return f'<section class="nba-best-game"><span class="nba-best-opponent">vs. {escape(str(row.opponent))}</span><span class="nba-best-context">{escape(context)} · {int(row.team_points)}–{int(row.opp_points)} ({result})</span></section>'
+
+
+def render_chart(chart, **kwargs):
+    """Mantém fontes, grid e margens consistentes em gráficos nativos e compostos."""
+    styled = (chart.configure_view(stroke=None)
+              .configure_axis(gridOpacity=.17, labelFontSize=11, titleFontSize=12, labelLimit=200, titlePadding=8)
+              .configure_title(anchor="start", fontSize=15, fontWeight=700, offset=12)
+              .configure_legend(labelFontSize=11, titleFontSize=12, labelLimit=190))
+    with st.container(border=True):
+        st.altair_chart(styled, width="stretch", **kwargs)
 
 
 def timeline(games, values, title, ylabel, colors):
@@ -49,4 +113,4 @@ def timeline(games, values, title, ylabel, colors):
         tooltip=[alt.Tooltip("match:N", title="Partida"), alt.Tooltip("opponent:N", title="Adversário"),
                  "Série:N", alt.Tooltip("Valor:Q", format=".1f")],
     ).properties(height=270, title=title).interactive()
-    st.altair_chart(chart, width="stretch")
+    render_chart(chart)
