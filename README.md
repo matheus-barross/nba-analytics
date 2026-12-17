@@ -1,4 +1,4 @@
-# NBA Analytics - V0.8.1
+# NBA Analytics - V0.9
 
 Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
 Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
@@ -7,12 +7,29 @@ Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
 
 - Snapshot inicial da V0.5: 185 partidas, 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
   e 86 da campanha 2004-05 (77–5 na regular, 4–0 nos playoffs).
-- Seis abas: desempenho coletivo, meu jogador, rivais, franquias, companheiros e sala de troféus.
+- Sete abas: desempenho coletivo, meu jogador, rivais, franquias, companheiros, sala de troféus e recordes.
 - Filtros de temporada, fase, adversário e mando de quadra; séries de playoffs,
   comparações individuais, recordes, metas e ranking de companheiros por score MVP.
 - Snapshot proveniente da planilha pessoal de carreira. A planilha continua sendo
   a fonte de registro; o painel é somente leitura. Novos jogos podem ser incorporados
   com o atualizador local da V0.6.
+
+## Central de recordes (V0.9)
+
+- Recordes individuais e coletivos, com a identificação de todas as partidas empatadas
+  na melhor marca e a cobertura dos dados. Ranking configurável das 10 melhores partidas
+  por indicador; a tabela preserva todos os empates na marca de corte.
+- Sequências de vitórias e derrotas: não cruzam temporadas, fases nem números de jogo
+  ausentes. Exibe períodos, adversários e máximos por campanha/fase.
+- Filtros próprios de temporada e fase para recordes e sequências; os filtros gerais
+  não alteram a central. A comparação histórica usa todas as temporadas na fase selecionada.
+- Marcos acumulados: partidas (a cada 50), vitórias (25), pontos (1.000), rebotes e
+  assistências (500), tocos (250). Os totais e o histórico de cruzamento dos marcos
+  usam toda a carreira registrada, independentemente de filtros; dados ausentes
+  ficam fora da soma e a cobertura aparece nos cartões.
+- Evolução de médias individuais e aproveitamento por temporada/fase, com seleção
+  do indicador, amostra no gráfico e tabela de campanha. FG% é ponderado;
+  playoffs em andamento são parciais. Sem novas dependências ou dados externos.
 
 ## Identidade visual (V0.8)
 
@@ -143,6 +160,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 - `career_core.py`: validação, métricas, rankings e comparações equivalentes.
 - `rivalry_core.py`: rankings de franquias, sequências, comparações e métricas pareadas de rivais.
 - `rivalry_views.py` e `career_ui.py`: visualizações históricas e componentes visuais compartilhados.
+- `records_core.py` e `records_views.py`: regras e visualizações da central de recordes e marcos.
 - `.streamlit/config.toml` e `assets/career.css`: tema e adaptação visual do painel.
 - `career_import.py`: leitura da exportação CSV, prévia, validação, fusão e backup.
 - `update_app.py` e `Atualizar_NBA.cmd`: atualizador visual exclusivamente local.
@@ -161,7 +179,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração privada na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-A V0.8 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+A V0.9 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
 SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
 para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 

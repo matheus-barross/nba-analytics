@@ -22,7 +22,7 @@ class DemoTests(unittest.TestCase):
     def test_demo_interface_is_read_only(self):
         app = AppTest.from_file(str(ROOT / "demo_app.py"), default_timeout=30).run()
         self.assertEqual(len(app.exception), 0)
-        self.assertEqual([tab.label for tab in app.tabs], ["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus"])
+        self.assertEqual([tab.label for tab in app.tabs], ["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus", "Recordes"])
         self.assertEqual(len(app.button), 0)
         career, _ = load_career()
         self.assertEqual(app.metric[0].value, str(int(career.season.eq(career.season.max()).sum())))

@@ -10,6 +10,7 @@ from career_ui import (GOLD, PURPLE, BLUE, GREEN, LABELS, BASE, fmt, metrics, ta
                        apply_style, hero_html, award_cards_html, best_game_html, render_html, render_chart)
 from rivalry_core import rival_ranking
 from rivalry_views import franchise_view, rival_history
+from records_views import records_view
 
 
 def overview(games, all_games):
@@ -232,7 +233,7 @@ def render_dashboard(games, awards):
     if opponent != "Todos":
         chosen = chosen[chosen.opponent.eq(opponent)]
     st.caption(f"{len(chosen)} partidas no recorte · {len(games)} partidas na carreira")
-    tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus"])
+    tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus", "Recordes"])
     for tab, view in zip([tabs[0], tabs[1], tabs[2], tabs[4]], [lambda: overview(chosen, games), lambda: player_view(chosen), lambda: highlights(chosen, "rival"), lambda: highlights(chosen, "companion")]):
         with tab:
             if chosen.empty:
@@ -246,8 +247,10 @@ def render_dashboard(games, awards):
         franchise_view(franchise_scope, opponent)
     with tabs[5]:
         trophy_room(games, awards)
+    with tabs[6]:
+        records_view(games)
     st.divider()
-    st.caption("NBA Analytics V0.8.1 · Snapshot da planilha de carreira · Somente leitura")
+    st.caption("NBA Analytics V0.9 · Snapshot da planilha de carreira · Somente leitura")
 
 
 def main():
