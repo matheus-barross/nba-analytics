@@ -1,0 +1,110 @@
+"""Leitura e métricas do histórico de carreira (snapshot, somente leitura)."""
+
+from pathlib import Path
+
+import pandas as pd
+
+
+ROOT = Path(__file__).resolve().parent / "career_data"
+PHASES = ["Temporada regular", "Playoffs"]
+STATS = ["points", "rebounds", "assists", "fgm", "fga", "blocks", "turnovers", "steals", "impact"]
+ROLES = ["player", "companion", "rival"]
+KEY = ["season", "phase", "game"]
+
+
+def load_career(root=ROOT):
+    games = pd.read_csv(root / "games.csv", keep_default_na=True)
+    awards = pd.read_csv(root / "awards.csv")
+    required = KEY + ["team", "round", "opponent", "venue", "result", "team_points", "opp_points", "companion_name", "rival_name"]
+    numeric = ["game", "team_points", "opp_points"] + [f"{r}_{s}" for r in ROLES for s in STATS]
+    if not set(required + numeric).issubset(games.columns):
+        raise ValueError("Campos obrigatórios ausentes no histórico.")
+    for col in numeric:
+        games[col] = pd.to_numeric(games[col], errors="raise")
+        values = games[col].dropna()
+        if not col.endswith("impact") and ((values < 0) | (values % 1 != 0)).any():
+            raise ValueError(f"Estatística inválida: {col}")
+    if games[KEY + ["team", "opponent", "venue", "result", "team_points", "opp_points"]].isna().any().any():
+        raise ValueError("Identificação ou placar ausente.")
+    if games.duplicated(KEY).any() or not games.phase.isin(PHASES).all() or (games.game < 1).any():
+        raise ValueError("Identificadores de partidas inválidos ou duplicados.")
+    if not games.venue.isin(["Casa", "Fora", "Não informado"]).all():
+        raise ValueError("Mando de quadra inválido.")
+    if ((games.team_points == games.opp_points) | (games.result != games.team_points.gt(games.opp_points).map({True: "W", False: "L"}))).any():
+        raise ValueError("Resultado incompatível com placar.")
+    for role in ROLES:
+        if (games[f"{role}_fgm"] > games[f"{role}_fga"]).any():
+            raise ValueError(f"Arremessos inválidos: {role}")
+        limit = "opp_points" if role == "rival" else "team_points"
+        if (games[f"{role}_points"] > games[limit]).any():
+            raise ValueError(f"Pontos individuais incompatíveis: {role}")
+    if awards.duplicated(["season", "award"]).any() or not awards.status.isin(["Conquistado", "Não conquistado", "Em disputa"]).all():
+        raise ValueError("Registro de conquistas inválido.")
+    games["phase_order"] = games.phase.map(dict(zip(PHASES, range(len(PHASES)))))
+    games = games.sort_values(["season", "phase_order", "game"]).reset_index(drop=True)
+    games["margin"] = games.team_points - games.opp_points
+    games["match"] = games.season + " · " + games.phase + " #" + games.game.astype(str)
+    return games, awards
+
+
+def team_summary(games):
+    n = len(games)
+    wins = int(games.result.eq("W").sum())
+    return {"games": n, "wins": wins, "losses": n - wins,
+            "win_rate": wins / n * 100 if n else None,
+            "points_for": games.team_points.mean(), "points_against": games.opp_points.mean(),
+            "margin": games.margin.mean()}
+
+
+def player_summary(games, role="player"):
+    """Médias apenas de valores conhecidos; FG% ponderado por tentativas."""
+    stats = {}
+    coverage = {}
+    for s in STATS:
+        col = games[f"{role}_{s}"]
+        stats[s] = col.mean()
+        coverage[s] = int(col.count())
+    fgm, fga = f"{role}_fgm", f"{role}_fga"
+    paired = games[[fgm, fga]].dropna()
+    attempts = paired[fga].sum()
+    stats["fg_pct"] = paired[fgm].sum() / attempts * 100 if attempts > 0 else None
+    coverage["fg_pct"] = len(paired)
+    stats["coverage"] = coverage
+    return stats
+
+
+def paired_summary(games, other):
+    """Cada métrica compara apenas partidas em que AMBOS têm aquele dado."""
+    if other not in ("companion", "rival"):
+        raise ValueError("Papel inválido.")
+    rows = []
+    for stat in ["points", "rebounds", "assists", "fg_pct", "blocks", "steals", "turnovers", "impact"]:
+        fields = [f"{role}_{field}" for role in ("player", other) for field in (["fgm", "fga"] if stat == "fg_pct" else [stat])]
+        common = games.dropna(subset=fields)
+        a, b = (player_summary(common, r)[stat] for r in ("player", other))
+        rows.append({"stat": stat, "player": a, "other": b, "games": len(common)})
+    return pd.DataFrame(rows)
+
+
+def highlight_ranking(games, role):
+    if role not in ("companion", "rival"):
+        raise ValueError("Papel inválido.")
+    rows = []
+    for name, group in games.groupby(f"{role}_name", dropna=True):
+        s = player_summary(group, role)
+        n = len(group)
+        rows.append({"name": name, "games": n, "wins": int(group.result.eq("W").sum()),
+                     **{k: s[k] for k in ["points", "rebounds", "assists", "fg_pct", "impact"]},
+                     "impact_games": s["coverage"]["impact"],
+                     "score": s["impact"] * n ** 0.5 if s["coverage"]["impact"] else None})
+    columns = ["name", "games", "wins", "points", "rebounds", "assists", "fg_pct", "impact", "impact_games", "score"]
+    return pd.DataFrame(rows, columns=columns).sort_values(["score", "games", "name"], ascending=[False, False, True], na_position="last")
+
+
+def season_summary(games):
+    rows = []
+    for (season, phase), group in games.groupby(["season", "phase"], sort=False):
+        team = team_summary(group)
+        player = player_summary(group)
+        rows.append({"season": season, "phase": phase, **team, **{k: player[k] for k in ["points", "rebounds", "assists", "fg_pct", "blocks"]}})
+    return pd.DataFrame(rows)

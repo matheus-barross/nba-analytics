@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-from app import render_app
 from import_history import load_csv
 from import_player_history import load_player_csv
 from nba_core import validate_game
@@ -29,5 +28,6 @@ def load_demo_data(root: Path):
 
 
 if __name__ == "__main__":
-    games, records = load_demo_data(Path(__file__).resolve().parent / "demo_data")
-    render_app(games, records)
+    from career_app import main
+
+    main()

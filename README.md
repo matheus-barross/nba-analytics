@@ -1,7 +1,24 @@
-# NBA Analytics — V0.4
+# NBA Analytics - V0.5
 
-Aplicação local para registrar e analisar uma campanha pessoal no NBA 2K.
-Projeto de aprendizado: Python, Streamlit, SQLite, testes e Git.
+Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
+Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
+
+## Painel de carreira (V0.5)
+
+- 185 partidas: 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
+  e 86 da campanha 2004-05 (77–5 na regular, 4–0 nos playoffs).
+- Cinco abas: desempenho coletivo, meu jogador, rivais, companheiros e sala de troféus.
+- Filtros de temporada, fase, adversário e mando de quadra; séries de playoffs,
+  comparações individuais, recordes, metas e ranking de companheiros por score MVP.
+- Snapshot de 13/12/2026, proveniente da planilha pessoal de carreira. A planilha
+  continua sendo a fonte de registro; não há sincronização automática nem edição
+  no painel. Novos jogos podem ser incorporados mediante atualização dos CSVs.
+
+Para abrir o novo painel de carreira localmente:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run career_app.py --server.address 127.0.0.1 --server.port 8502 --browser.gatherUsageStats false
+```
 
 ## Executar no Windows
 
@@ -24,7 +41,7 @@ O primeiro comando cria o banco da V0.1. O segundo cria uma cópia do banco e im
 os registros individuais para a V0.2, preservando a versão anterior. A importação
 não aceita jogos duplicados.
 
-Para abrir o software:
+Para abrir a versão original de cadastro local da temporada 2003-04:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
@@ -35,6 +52,9 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 
 ## Estrutura
 
+- `career_app.py`: painel de carreira e visualizações de todas as temporadas.
+- `career_core.py`: validação, métricas, rankings e comparações equivalentes.
+- `career_data/games.csv` e `career_data/awards.csv`: snapshot aprovado para uso privado.
 - `app.py`: filtros, abas, formulários, tabelas e indicadores.
 - `nba_core.py`: regras coletivas e persistência de jogos.
 - `player_core.py`: regras individuais e persistência de estatísticas.
@@ -49,9 +69,9 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração privada na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-Ele usa somente os CSVs aprovados da pasta `demo_data/` e não acessa o banco
-SQLite local. Os painéis e filtros funcionam normalmente, mas não há cadastro ou
-exclusão de partidas na demonstração.
+A V0.5 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
+para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 
 Para testar localmente a mesma versão da nuvem:
 
@@ -64,7 +84,28 @@ branch `main`, arquivo de entrada `demo_app.py` e Python 3.13. O acesso deve ser
 restrito aos e-mails convidados pelo proprietário no Streamlit. Não há chaves
 de API nem credenciais no repositório.
 
-## Regras e fonte dos dados
+## Regras do painel de carreira
+
+- A chave única é temporada + fase + jogo. A fase regular e os playoffs são separados.
+- Destaques de rivais e companheiros são registros selecionados da planilha, não
+  box scores completos; a ausência de um jogador não indica que ele não jogou.
+- A comparação individual de cada indicador utiliza apenas jogos com ambos os dados
+  disponíveis. FG% usa FGM/FGA acumulados, e não média simples dos percentuais.
+- Score MVP = impacto médio × raiz quadrada do total de registros como destaque.
+  O ranking de 2004-05 inclui a primeira rodada, reproduzindo o total de 73 registros
+  de Kobe Bryant e score 342,5. O recorte exclusivamente regular contém 70 destaques.
+- Abreviações inequívocas de nomes foram unificadas (p. ex. K. Bryant, D. Nowitzki).
+  Abreviações ambíguas permanecem como na fonte. Um texto no campo de impacto de
+  Elton Brand (jogo 30 de 2003-04) foi tratado como dado ausente.
+- Conquistas centrais e extras provêm do resumo de temporadas, sala de troféus e
+  tracker oficial da planilha. As lideranças de 2004-05 utilizam o checkpoint
+  aceito no jogo 81/82; título e MVP das Finais ainda estão em disputa.
+- Campos vazios não viram zeros. Os 99 placares e estatísticas individuais da
+  versão anterior são reconciliados por testes automatizados.
+- Nenhuma API, IA integrada, assinatura adicional, credencial ou planilha original
+  é necessária para executar o snapshot localmente.
+
+## Regras da versão original de cadastro local
 
 - Uma campanha: Lakers, temporada 2003–04.
 - Temporada regular (1–82) e playoffs (1–28), cada jogo único dentro da fase.
@@ -80,4 +121,6 @@ de API nem credenciais no repositório.
 
 ## Próximas etapas
 
-Validação da demonstração hospedada, feedback dos convidados, edição de partidas e outras campanhas.
+Validar a apresentação da V0.5 na hospedagem privada, coletar feedback e incorporar
+novas rodadas dos playoffs conforme forem registradas. A evolução futura pode incluir
+importação local de snapshots sem API e um painel de rivalidades por evolução histórica.
