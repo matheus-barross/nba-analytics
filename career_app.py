@@ -7,7 +7,7 @@ import streamlit as st
 from career_core import (PHASES, load_career, team_summary, player_summary,
                          paired_summary, highlight_ranking, season_summary)
 from career_ui import (GOLD, PURPLE, BLUE, GREEN, LABELS, BASE, fmt, metrics, table, timeline,
-                       apply_style, hero_html, award_cards_html, best_game_html, render_chart)
+                       apply_style, hero_html, award_cards_html, best_game_html, render_html, render_chart)
 from rivalry_core import rival_ranking
 from rivalry_views import franchise_view, rival_history
 
@@ -175,7 +175,7 @@ def trophy_room(games, awards):
     for season in sorted(awards.season.unique(), reverse=True):
         with st.expander(season, expanded=True):
             rows = awards[awards.season.eq(season)]
-            st.html(award_cards_html(rows))
+            render_html(award_cards_html(rows))
     with st.expander("Tabela completa de conquistas"):
         table(awards.sort_values("season", ascending=False, kind="stable"), ["season", "award", "category", "status", "context"],
               {**BASE, "award": "Conquista", "category": "Tipo", "status": "Situação", "context": "Contexto"})
@@ -203,7 +203,7 @@ def trophy_room(games, awards):
     if not best.empty:
         row = best.iloc[0]
         st.subheader("Maior atuação registrada")
-        st.html(best_game_html(row))
+        render_html(best_game_html(row))
         metrics([("Impacto", fmt(row.player_impact)), ("Pontos", fmt(row.player_points, 0)), ("Rebotes", fmt(row.player_rebounds, 0)), ("Assistências", fmt(row.player_assists, 0))])
     for phase in PHASES:
         st.subheader(f"Top 5 por impacto — {phase}")
@@ -216,7 +216,7 @@ def render_dashboard(games, awards):
     seasons = sorted(games.season.unique(), reverse=True)
     latest = games[games.season.eq(seasons[0])]
     last = latest.iloc[-1]
-    st.html(hero_html(last))
+    render_html(hero_html(last))
     with st.container(border=True, key="career_filters"):
         c1, c2, c3, c4 = st.columns([1, 1, 1.5, 1], gap="small", wrap=True)
         season = c1.selectbox("Temporada", seasons + ["Todas"], key="filter_season")
@@ -247,7 +247,7 @@ def render_dashboard(games, awards):
     with tabs[5]:
         trophy_room(games, awards)
     st.divider()
-    st.caption("NBA Analytics V0.8 · Snapshot da planilha de carreira · Somente leitura")
+    st.caption("NBA Analytics V0.8.1 · Snapshot da planilha de carreira · Somente leitura")
 
 
 def main():

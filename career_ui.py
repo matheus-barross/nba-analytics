@@ -44,9 +44,18 @@ def table(frame, columns, labels=None):
     st.dataframe(shown, hide_index=True, width="stretch", column_config=config, row_height=34)
 
 
+def render_html(body):
+    """Renderiza os templates locais pelo componente Markdown do Streamlit.
+
+    Evita a dependência do módulo JavaScript separado de st.html na hospedagem.
+    Usar somente com templates próprios e valores dinâmicos escapados.
+    """
+    st.markdown(body, unsafe_allow_html=True)
+
+
 def apply_style():
-    # CSS vendorizado e local. st.html sanitiza o conteúdo e não habilita JavaScript.
-    st.html(Path(__file__).resolve().parent / "assets" / "career.css")
+    css = (Path(__file__).resolve().parent / "assets" / "career.css").read_text(encoding="utf-8")
+    render_html(f"<style>\n{css}\n</style>")
 
 
 def hero_html(last):

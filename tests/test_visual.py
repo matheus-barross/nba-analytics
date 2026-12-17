@@ -67,9 +67,14 @@ class VisualTests(unittest.TestCase):
         earned = awards[awards.status.eq("Conquistado")]
         for award, label in [("Campeão da NBA", "Títulos NBA"), ("MVP", "MVPs"), ("DPOY", "DPOYs"), ("MVP das Finais", "Finals MVP"), ("ROY", "ROY")]:
             self.assertEqual(all_metrics[label], str(int(earned.award.eq(award).sum())))
-        bodies = [el.proto.body for el in app.get("html")]
+        # O módulo separado de st.html pode falhar ao carregar no navegador hospedado.
+        self.assertEqual(len(app.get("html")), 0)
+        bodies = [el.proto.body for el in app.markdown if el.proto.allow_html]
+        self.assertEqual(len(bodies), 2 + awards.season.nunique() + 1)
+        self.assertTrue(any("<style>" in b and ".nba-hero" in b for b in bodies))
         self.assertTrue(any('class="nba-hero"' in b for b in bodies))
         self.assertEqual(sum(b.count('class="nba-award-card ') for b in bodies), len(awards))
+        self.assertTrue(any('class="nba-best-game"' in b for b in bodies))
         charts = app.get("vega_lite_chart")
         self.assertGreaterEqual(len(charts), 8)
         spec = json.loads(charts[0].proto.spec)

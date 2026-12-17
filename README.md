@@ -1,4 +1,4 @@
-# NBA Analytics - V0.8
+# NBA Analytics - V0.8.1
 
 Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
 Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
@@ -29,6 +29,11 @@ Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
 - Tema definido em `.streamlit/config.toml`, CSS local em `assets/career.css`.
   Não há fontes externas, imagens remotas, JavaScript personalizado ou instalação
   adicional. O importador, os dados, os filtros e os cálculos permanecem intactos.
+
+- V0.8.1: os templates HTML locais e o CSS são renderizados via Markdown com
+  HTML habilitado, evitando o módulo JavaScript separado de `st.html`, que
+  apresentou falha de carregamento na aplicação hospedada. Os dados exibidos
+  nos templates continuam escapados; não há JavaScript personalizado.
 
 ## Rivalidades e franquias (V0.7)
 
