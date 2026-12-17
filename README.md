@@ -1,4 +1,4 @@
-# NBA Analytics - V0.6
+# NBA Analytics - V0.7
 
 Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
 Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
@@ -7,12 +7,35 @@ Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
 
 - Snapshot inicial da V0.5: 185 partidas, 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
   e 86 da campanha 2004-05 (77–5 na regular, 4–0 nos playoffs).
-- Cinco abas: desempenho coletivo, meu jogador, rivais, companheiros e sala de troféus.
+- Seis abas: desempenho coletivo, meu jogador, rivais, franquias, companheiros e sala de troféus.
 - Filtros de temporada, fase, adversário e mando de quadra; séries de playoffs,
   comparações individuais, recordes, metas e ranking de companheiros por score MVP.
 - Snapshot proveniente da planilha pessoal de carreira. A planilha continua sendo
   a fonte de registro; o painel é somente leitura. Novos jogos podem ser incorporados
   com o atualizador local da V0.6.
+
+## Rivalidades e franquias (V0.7)
+
+- **Franquias:** ranking configurável por saldo, aproveitamento, derrotas,
+  número de confrontos ou desempenho individual, com mínimo de partidas ajustável.
+- Perfil de cada franquia: campanha, sequência de confrontos, desempenho pessoal,
+  saldo jogo a jogo, comparação com os demais adversários, divisão por mando,
+  temporada/fase, séries de playoffs e principais rivais registrados.
+- Mapa histórico das campanhas (V–D) por temporada e franquia quando o filtro
+  contém mais de uma temporada.
+- **Rivais:** ordenação adicional por derrotas do time, aproveitamento e diferença
+  de pontos/impacto em amostras pareadas; comparação histórica por temporada,
+  fase, franquia e mando. O mínimo de destaques limita o ranking, não o perfil.
+- O ranking de franquias usa os filtros de temporada, fase e mando. O filtro
+  global de adversário seleciona o perfil sem ocultar a base de comparação.
+- As franquias são agrupadas pelo nome registrado no save; não inferimos mudanças
+  de nome/localização. Os destaques de rivais são amostras, não todos os jogos
+  disputados por cada atleta. A dificuldade depende do critério escolhido.
+- Mando desconhecido é uma categoria separada. Percentuais de FG são ponderados;
+  comparações individuais usam somente jogos com ambos os dados conhecidos para
+  cada indicador. Diferenças de percentuais são expressas em pontos percentuais.
+- As séries exibem os jogos do recorte, não necessariamente o placar completo
+  da série quando há filtros. Sequências consideram os confrontos registrados.
 
 Para abrir o novo painel de carreira localmente:
 
@@ -97,6 +120,8 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 
 - `career_app.py`: painel de carreira e visualizações de todas as temporadas.
 - `career_core.py`: validação, métricas, rankings e comparações equivalentes.
+- `rivalry_core.py`: rankings de franquias, sequências, comparações e métricas pareadas de rivais.
+- `rivalry_views.py` e `career_ui.py`: visualizações históricas e componentes visuais compartilhados.
 - `career_import.py`: leitura da exportação CSV, prévia, validação, fusão e backup.
 - `update_app.py` e `Atualizar_NBA.cmd`: atualizador visual exclusivamente local.
 - `career_data/games.csv` e `career_data/awards.csv`: snapshot aprovado para uso privado.
@@ -114,7 +139,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração privada na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-A V0.6 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+A V0.7 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
 SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
 para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 
@@ -167,4 +192,4 @@ de API nem credenciais no repositório.
 ## Próximas etapas
 
 Incorporar novas rodadas dos playoffs usando o atualizador, coletar feedback da
-hospedagem privada e evoluir o painel de rivalidades por histórico de confrontos.
+hospedagem privada e criar uma identidade visual própria para o painel (V0.8).

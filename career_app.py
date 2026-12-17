@@ -6,53 +6,9 @@ import streamlit as st
 
 from career_core import (PHASES, load_career, team_summary, player_summary,
                          paired_summary, highlight_ranking, season_summary)
-
-
-GOLD = "#F4C759"
-PURPLE = "#A78BFA"
-BLUE = "#65B5E8"
-RED = "#F08080"
-GREEN = "#5CC49D"
-LABELS = {"points": "Pontos", "rebounds": "Rebotes", "assists": "Assistências",
-          "fg_pct": "FG%", "blocks": "Tocos", "steals": "Roubos",
-          "turnovers": "Erros (TO)", "impact": "Impacto"}
-BASE = {"season": "Temporada", "phase": "Fase", "game": "Jogo", "round": "Rodada",
-        "opponent": "Adversário", "venue": "Mando", "result": "Resultado",
-        "team_points": "Seu time (pts)", "opp_points": "Adversário (pts)", "margin": "Saldo"}
-
-
-def fmt(value, digits=1, suffix=""):
-    if value is None or pd.isna(value):
-        return "—"
-    return f"{value:.{digits}f}".replace(".", ",") + suffix
-
-
-def metrics(items):
-    for col, (label, value) in zip(st.columns(len(items)), items):
-        col.metric(label, value)
-
-
-def table(frame, columns, labels=None):
-    labels = labels or {}
-    shown = frame.loc[:, columns].rename(columns=labels)
-    config = {c: st.column_config.NumberColumn(c, format="%.1f")
-              for c in shown.select_dtypes(include="float").columns}
-    st.dataframe(shown, hide_index=True, width="stretch", column_config=config)
-
-
-def timeline(games, values, title, ylabel, colors):
-    data = games.reset_index(drop=True).copy()
-    data["ordem"] = data.index + 1
-    data = data.rename(columns=values)
-    cols = list(values.values())
-    chart = alt.Chart(data).transform_fold(cols, as_=["Série", "Valor"]).mark_line(point=alt.OverlayMarkDef(size=22), strokeWidth=2).encode(
-        x=alt.X("ordem:Q", title="Partida no recorte", axis=alt.Axis(tickMinStep=1)),
-        y=alt.Y("Valor:Q", title=ylabel, scale=alt.Scale(zero=False)),
-        color=alt.Color("Série:N", scale=alt.Scale(domain=cols, range=colors), legend=alt.Legend(title=None, orient="bottom")),
-        tooltip=[alt.Tooltip("match:N", title="Partida"), alt.Tooltip("opponent:N", title="Adversário"),
-                 "Série:N", alt.Tooltip("Valor:Q", format=".1f")],
-    ).properties(height=270, title=title).interactive()
-    st.altair_chart(chart, width="stretch")
+from career_ui import GOLD, PURPLE, BLUE, GREEN, LABELS, BASE, fmt, metrics, table, timeline
+from rivalry_core import rival_ranking
+from rivalry_views import franchise_view, rival_history
 
 
 def overview(games, all_games):
@@ -132,7 +88,7 @@ def season_goals(all_games):
 
 def highlights(games, role):
     companion = role == "companion"
-    rank = highlight_ranking(games, role)
+    rank = highlight_ranking(games, role) if companion else rival_ranking(games)
     name_col = f"{role}_name"
     if companion:
         st.subheader("MVPs entre os companheiros")
@@ -151,13 +107,40 @@ def highlights(games, role):
             x=alt.X("score:Q", title="Score MVP"), y=alt.Y("name:N", sort="-x", title=None),
             tooltip=[alt.Tooltip("name:N", title="Companheiro"), alt.Tooltip("score:Q", title="Score", format=".1f"), alt.Tooltip("games:Q", title="Destaques"), alt.Tooltip("impact:Q", title="Impacto médio", format=".1f")]).properties(height=max(170, min(10, len(top))*32))
         st.altair_chart(chart, width="stretch")
-    sort_options = {"Score MVP" if companion else "Score combinado": "score", "Destaques": "games", "Impacto médio": "impact", "Pontos/jogo": "points"}
-    ranking_sort = st.selectbox("Ordenar ranking", list(sort_options), key=f"{role}_ranking")
-    ranked = rank.sort_values(sort_options[ranking_sort], ascending=False, na_position="last")
+    sort_options = {"Score MVP" if companion else "Score combinado": ("score", False), "Destaques": ("games", False), "Impacto médio": ("impact", False), "Pontos/jogo": ("points", False)}
+    if not companion:
+        sort_options.update({"Mais derrotas do meu time": ("losses", False), "Menor aproveitamento do meu time": ("team_win_rate", True),
+                             "Menor vantagem de pontos (pareado)": ("points_delta", True), "Menor vantagem de impacto (pareado)": ("impact_delta", True)})
+        c1, c2 = st.columns([2, 1])
+        ranking_sort = c1.selectbox("Ordenar ranking", list(sort_options), key=f"{role}_ranking")
+        minimum = c2.selectbox("Mínimo de destaques", [1, 2, 3, 4, 5, 8, 10], key="rival_min_matches")
+    else:
+        ranking_sort = st.selectbox("Ordenar ranking", list(sort_options), key=f"{role}_ranking")
+        minimum = 1
+    column, ascending = sort_options[ranking_sort]
+    ranked = rank[rank.games.ge(minimum)].sort_values(column, ascending=ascending, na_position="last")
     rankcols = {"name": "Companheiro" if companion else "Rival", "games": "Destaques", "points": "PPG", "rebounds": "RPG", "assists": "APG", "fg_pct": "FG (%)", "impact": "Impacto médio", "impact_games": "Impactos registrados", "score": "Score"}
-    table(ranked, list(rankcols), rankcols)
+    if not companion:
+        rankcols.update({"losses": "Derrotas do time", "team_win_rate": "Aprov. do time (%)", "player_ppg": "Seu PPG pareado",
+                         "paired_rival_ppg": "PPG rival pareado", "points_delta": "Dif. PPG", "paired_points": "Jogos PPG", "impact_delta": "Dif. impacto", "paired_impact": "Jogos impacto"})
+        st.caption("Vantagens pareadas: sua média menos a média do rival nos jogos em que ambos têm o indicador. Menor diferença significa menor vantagem sua, não necessariamente derrota. Confira a amostra antes de interpretar.")
+    if ranked.empty:
+        st.info("Nenhum rival alcançou o mínimo de destaques selecionado. Reduza o mínimo para exibir o ranking.")
+    else:
+        if not companion:
+            top = ranked.dropna(subset=[column]).head(10)
+            if not top.empty:
+                chart = alt.Chart(top).mark_bar(color=PURPLE, cornerRadiusEnd=3).encode(
+                    x=alt.X(f"{column}:Q", title=rankcols[column]),
+                    y=alt.Y("name:N", sort=top.name.tolist(), title=None),
+                    tooltip=[alt.Tooltip("name:N", title="Rival"), alt.Tooltip("games:Q", title="Destaques"),
+                             alt.Tooltip(f"{column}:Q", title=rankcols[column], format=".1f")]
+                ).properties(height=max(150, len(top) * 30), title=f"Rivais em destaque · {ranking_sort}")
+                st.altair_chart(chart, width="stretch")
+        table(ranked, list(rankcols), rankcols)
     st.subheader("Comparação individual")
-    chosen = st.selectbox("Escolher companheiro" if companion else "Escolher rival", ranked.name.tolist(), key=f"{role}_choice")
+    ordered_names = ranked.name.tolist() + [n for n in rank.name.tolist() if n not in set(ranked.name)]
+    chosen = st.selectbox("Escolher companheiro" if companion else "Escolher rival", ordered_names, key=f"{role}_choice")
     matches = games[games[name_col].eq(chosen)]
     s = team_summary(matches)
     metrics([("Jogos em comum (destaque)", len(matches)), ("Vitórias do time", s["wins"]), ("Derrotas do time", s["losses"])])
@@ -170,6 +153,8 @@ def highlights(games, role):
     timeline(matches, {"player_points": "Matheus", f"{role}_points": chosen}, "Pontos nos jogos em comum", "Pontos", [GOLD, PURPLE])
     cols = ["season", "phase", "game", "opponent", "venue", "team_points", "opp_points", "player_points", f"{role}_points", "player_impact", f"{role}_impact"]
     table(matches, cols, {**BASE, "player_points": "Matheus (pts)", f"{role}_points": f"{chosen} (pts)", "player_impact": "Matheus (impacto)", f"{role}_impact": f"{chosen} (impacto)"})
+    if not companion:
+        rival_history(matches, chosen)
 
 
 def trophy_room(games, awards):
@@ -231,13 +216,14 @@ def main():
         chosen = chosen[chosen.phase.eq(phase)]
     opponent = c3.selectbox("Adversário", ["Todos"] + sorted(games.opponent.unique()), key="filter_opponent")
     venue = c4.selectbox("Mando", ["Todos", "Casa", "Fora", "Não informado"], key="filter_venue")
-    if opponent != "Todos":
-        chosen = chosen[chosen.opponent.eq(opponent)]
     if venue != "Todos":
         chosen = chosen[chosen.venue.eq(venue)]
+    franchise_scope = chosen
+    if opponent != "Todos":
+        chosen = chosen[chosen.opponent.eq(opponent)]
     st.caption(f"{len(chosen)} partidas no recorte · Último registro da carreira: {last.season} · {last.phase} #{last.game} vs {last.opponent}")
-    tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Companheiros", "Sala de troféus"])
-    for tab, view in zip(tabs[:4], [lambda: overview(chosen, games), lambda: player_view(chosen), lambda: highlights(chosen, "rival"), lambda: highlights(chosen, "companion")]):
+    tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus"])
+    for tab, view in zip([tabs[0], tabs[1], tabs[2], tabs[4]], [lambda: overview(chosen, games), lambda: player_view(chosen), lambda: highlights(chosen, "rival"), lambda: highlights(chosen, "companion")]):
         with tab:
             if chosen.empty:
                 st.info("Nenhuma partida corresponde aos filtros. Altere o recorte para ver os dados.")
@@ -246,10 +232,12 @@ def main():
     with tabs[1]:
         career_player_summary(games)
         season_goals(games)
-    with tabs[4]:
+    with tabs[3]:
+        franchise_view(franchise_scope, opponent)
+    with tabs[5]:
         trophy_room(games, awards)
     st.divider()
-    st.caption("V0.6 · Snapshot da planilha de carreira · Somente leitura · Sem API ou IA integrada")
+    st.caption("V0.7 · Snapshot da planilha de carreira · Somente leitura · Sem API ou IA integrada")
 
 
 if __name__ == "__main__":
