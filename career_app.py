@@ -11,6 +11,7 @@ from career_ui import (GOLD, PURPLE, BLUE, GREEN, LABELS, BASE, fmt, metrics, ta
 from rivalry_core import rival_ranking
 from rivalry_views import franchise_view, rival_history
 from records_views import records_view
+from version import VERSION
 
 
 def overview(games, all_games):
@@ -86,12 +87,18 @@ def season_goals(all_games):
     rows = []
     for stat, target, op in targets:
         value = stats[stat]
-        hit = value >= target if op == ">=" else value <= target
+        if pd.isna(value):
+            status = "Sem dados"
+        else:
+            hit = value >= target if op == ">=" else value <= target
+            status = "Atingida" if hit else "Não atingida"
+            if len(regular) < 82 or stats["coverage"][stat] < len(regular):
+                status += " (parcial)"
         rows.append({"indicador": LABELS[stat], "meta": ("≥ " if op == ">=" else "≤ ") + fmt(target, 1, "%" if stat == "fg_pct" else ""),
-                     "resultado": fmt(value, 1, "%" if stat == "fg_pct" else ""), "situacao": "Atingida" if hit else "Não atingida"})
+                     "resultado": fmt(value, 1, "%" if stat == "fg_pct" else ""), "situacao": status})
     table(pd.DataFrame(rows), ["indicador", "meta", "resultado", "situacao"],
-          {"indicador": "Indicador", "meta": "Meta", "resultado": "Média final", "situacao": "Situação"})
-    st.caption("Metas da temporada regular completa, independentemente do filtro. FG% de 50% é referência técnica; TO é um teto.")
+          {"indicador": "Indicador", "meta": "Meta", "resultado": "Média registrada", "situacao": "Situação"})
+    st.caption("Metas da temporada regular de 2004-05, independentemente do filtro. A avaliação é parcial se houver jogos ou estatísticas ausentes. FG% de 50% é referência técnica; TO é um teto.")
 
 
 def highlights(games, role):
@@ -199,7 +206,10 @@ def trophy_room(games, awards):
         value = known[f"player_{key}"].max()
         for _, row in known[known[f"player_{key}"].eq(value)].iterrows():
             recs.append({"indicador": LABELS[key], "valor": value, "season": row.season, "phase": row.phase, "game": row.game, "opponent": row.opponent})
-    table(pd.DataFrame(recs), ["indicador", "valor", "season", "phase", "game", "opponent"], {**BASE, "indicador": "Recorde", "valor": "Marca"})
+    if recs:
+        table(pd.DataFrame(recs), ["indicador", "valor", "season", "phase", "game", "opponent"], {**BASE, "indicador": "Recorde", "valor": "Marca"})
+    else:
+        st.info("Nenhum recorde individual disponível; ainda não há estatísticas registradas.")
     best = games.dropna(subset=["player_impact"]).sort_values("player_impact", ascending=False)
     if not best.empty:
         row = best.iloc[0]
@@ -250,13 +260,24 @@ def render_dashboard(games, awards):
     with tabs[6]:
         records_view(games)
     st.divider()
-    st.caption("NBA Analytics V0.9 · Snapshot da planilha de carreira · Somente leitura")
+    st.caption(f"NBA Analytics V{VERSION} · Snapshot da planilha de carreira · Somente leitura")
 
 
 def main():
     st.set_page_config(page_title="NBA Analytics | Carreira", page_icon="🏀", layout="wide", initial_sidebar_state="collapsed")
     apply_style()
-    games, awards = load_career()
+    try:
+        games, awards = load_career()
+    except (OSError, ValueError):
+        st.title("NBA Analytics")
+        st.error("Não foi possível carregar ou validar os arquivos de carreira. Confira o diagnóstico local antes de publicar novamente.")
+        st.caption(f"V{VERSION} · Nenhum dado foi modificado.")
+        return
+    if games.empty:
+        st.title("NBA Analytics")
+        st.info("Ainda não há partidas registradas. Atualize o histórico pelo importador local.")
+        st.caption(f"V{VERSION} · Somente leitura")
+        return
     with st.container(key="career_root"):
         render_dashboard(games, awards)
 

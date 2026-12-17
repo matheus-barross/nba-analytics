@@ -7,6 +7,7 @@ import streamlit as st
 
 from career_core import KEY, PHASES, load_career
 from career_import import prepare_import, save_plan
+from version import VERSION
 
 
 def change_table(frame):
@@ -21,13 +22,16 @@ def change_table(frame):
 def main():
     st.set_page_config(page_title="NBA Analytics | Atualizar dados", page_icon="🏀", layout="wide")
     st.title("Atualizar NBA Analytics")
-    st.caption("Importação local · A planilha permanece como fonte dos dados")
+    st.caption(f"V{VERSION} · Importação local · A planilha permanece como fonte dos dados")
     if st.session_state.get("update_success"):
         st.success(st.session_state.update_success)
     try:
         games, _ = load_career()
     except (OSError, ValueError) as e:
         st.error(f"Não consegui abrir o histórico atual: {e}")
+        return
+    if games.empty:
+        st.error("O histórico inicial está vazio. Restaure um snapshot válido antes de importar novas partidas.")
         return
     latest = games.season.max()
     c1, c2, c3 = st.columns(3)

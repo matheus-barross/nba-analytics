@@ -109,15 +109,19 @@ def evolution_view(games):
                "steals": "SPG", "fg_pct": "FG%", "impact": "Impacto médio", "win_rate": "Aproveitamento (%)"}
     key = st.selectbox("Indicador da evolução", list(options), format_func=options.get, key="records_evolution")
     summary["sample"] = summary["games"] if key == "win_rate" else summary[f"n_{key}"]
-    chart = alt.Chart(summary.dropna(subset=[key])).mark_bar(cornerRadiusEnd=4).encode(
-        x=alt.X("season:N", title="Temporada", sort="ascending"),
-        xOffset=alt.XOffset("phase:N", sort=PHASES),
-        y=alt.Y(f"{key}:Q", title=options[key]),
-        color=alt.Color("phase:N", scale=alt.Scale(domain=PHASES, range=[GOLD, PURPLE]), legend=alt.Legend(title=None, orient="bottom")),
-        tooltip=[alt.Tooltip("season:N", title="Temporada"), alt.Tooltip("phase:N", title="Fase"),
-                 alt.Tooltip(f"{key}:Q", title=options[key], format=".1f"), alt.Tooltip("sample:Q", title="Jogos com dados")]
-    ).properties(height=250, title=options[key])
-    render_chart(chart)
+    chart_data = summary.dropna(subset=[key])
+    if not chart_data.empty:
+        chart = alt.Chart(chart_data).mark_bar(cornerRadiusEnd=4).encode(
+            x=alt.X("season:N", title="Temporada", sort="ascending"),
+            xOffset=alt.XOffset("phase:N", sort=PHASES),
+            y=alt.Y(f"{key}:Q", title=options[key]),
+            color=alt.Color("phase:N", scale=alt.Scale(domain=PHASES, range=[GOLD, PURPLE]), legend=alt.Legend(title=None, orient="bottom")),
+            tooltip=[alt.Tooltip("season:N", title="Temporada"), alt.Tooltip("phase:N", title="Fase"),
+                     alt.Tooltip(f"{key}:Q", title=options[key], format=".1f"), alt.Tooltip("sample:Q", title="Jogos com dados")]
+        ).properties(height=250, title=options[key])
+        render_chart(chart)
+    else:
+        st.info("Não há valores registrados para o indicador de evolução selecionado.")
     table(summary, ["season", "phase", "games", "wins", "losses", "win_rate", "points", "rebounds", "assists", "blocks", "steals", "fg_pct", "impact"],
           {**BASE, **options, "games": "Jogos", "wins": "Vitórias", "losses": "Derrotas"})
     st.caption("Médias ignoram ausências. FG% é ponderado pelos arremessos registrados, não pela média dos percentuais por jogo. A amostra é exibida ao passar o cursor sobre o gráfico.")

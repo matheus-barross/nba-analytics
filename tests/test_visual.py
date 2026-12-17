@@ -11,6 +11,7 @@ from streamlit.testing.v1 import AppTest
 
 from career_core import load_career
 from career_ui import GOLD, PURPLE, hero_html, award_cards_html, best_game_html
+from version import VERSION
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +74,8 @@ class VisualTests(unittest.TestCase):
         self.assertEqual(len(bodies), 2 + awards.season.nunique() + 1)
         self.assertTrue(any("<style>" in b and ".nba-hero" in b for b in bodies))
         self.assertTrue(any('class="nba-hero"' in b for b in bodies))
+        self.assertTrue(any(f"V{VERSION}" in b and 'class="nba-hero"' in b for b in bodies))
+        self.assertTrue(any(f"NBA Analytics V{VERSION}" in el.value for el in app.caption))
         self.assertEqual(sum(b.count('class="nba-award-card ') for b in bodies), len(awards))
         self.assertTrue(any('class="nba-best-game"' in b for b in bodies))
         charts = app.get("vega_lite_chart")

@@ -1,7 +1,38 @@
-# NBA Analytics - V0.9
+# NBA Analytics - V1.0.0
 
 Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
 Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
+
+> Primeira versão estável. Uso pessoal e privado, com dados do save no NBA 2K;
+> não é uma base de estatísticas oficiais da NBA. Ausências são preservadas.
+
+## Uso cotidiano
+
+| Quero… | Como fazer |
+|---|---|
+| Consultar o painel | Abra o link privado do Streamlit com o e-mail autorizado ou execute `demo_app.py` localmente |
+| Registrar novas partidas | Atualize a planilha de carreira, exporte **Temporada Atual** em CSV e abra `Atualizar_NBA.cmd` |
+| Conferir a atualização | Revise a prévia; salve somente se os jogos e divergências estiverem corretos |
+| Validar os dados | Execute o diagnóstico abaixo (somente leitura) |
+| Atualizar o site | Faça commit apenas das alterações autorizadas e envie ao GitHub (instruções abaixo) |
+| Receber feedback | Use o [roteiro de teste da V1.0](docs/TESTE_ACEITACAO_V1.md) |
+
+No PowerShell, dentro da pasta `nba-analytics`:
+
+```powershell
+.\.venv\Scripts\python.exe verify_career.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+O diagnóstico identifica a versão, as campanhas, o último jogo, a cobertura e as
+lacunas numéricas. Não substitui a conferência dos resultados com a planilha original.
+No lançamento: 185 jogos (172–13), 54 mandos conhecidos e 18 registros de conquistas
+(15 conquistados, dois em disputa e um não conquistado). Os números são um checkpoint
+e mudam com a atualização dos dados. A versão aparece no alto do painel.
+
+Se a hospedagem mostrar a versão anterior após o push, recarregue a página (Ctrl+F5).
+Se necessário, reinicie o app no Streamlit Community Cloud e aguarde a reconstrução.
+Não há necessidade de excluir ou recriar a aplicação. Veja o [histórico de versões](CHANGELOG.md).
 
 ## Painel de carreira
 
@@ -161,6 +192,8 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 - `rivalry_core.py`: rankings de franquias, sequências, comparações e métricas pareadas de rivais.
 - `rivalry_views.py` e `career_ui.py`: visualizações históricas e componentes visuais compartilhados.
 - `records_core.py` e `records_views.py`: regras e visualizações da central de recordes e marcos.
+- `version.py` e `verify_career.py`: identificação da versão e diagnóstico local de integridade.
+- `CHANGELOG.md` e `docs/TESTE_ACEITACAO_V1.md`: histórico e roteiro de avaliação.
 - `.streamlit/config.toml` e `assets/career.css`: tema e adaptação visual do painel.
 - `career_import.py`: leitura da exportação CSV, prévia, validação, fusão e backup.
 - `update_app.py` e `Atualizar_NBA.cmd`: atualizador visual exclusivamente local.
@@ -179,7 +212,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração privada na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-A V0.9 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+A V1.0.0 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
 SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
 para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 
@@ -231,6 +264,6 @@ de API nem credenciais no repositório.
 
 ## Próximas etapas
 
-Incorporar novas rodadas dos playoffs usando o atualizador, validar a apresentação
-em dispositivos reais, coletar feedback da hospedagem privada e preparar o
-fechamento da V1.0 com documentação e testes de regressão.
+Incorporar novas rodadas dos playoffs usando o atualizador, coletar feedback de
+usuários convidados e revisar melhorias a partir do uso real. A V1.0.0 é o checkpoint
+estável; novos recursos podem ser planejados sem alterar o histórico da versão.

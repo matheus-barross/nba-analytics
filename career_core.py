@@ -13,6 +13,14 @@ KEY = ["season", "phase", "game"]
 GAME_COLUMNS = ["season", "team", "phase", "game", "round", "opponent", "venue", "result", "team_points", "opp_points",
                 *[f"player_{s}" for s in STATS], "companion_name", *[f"companion_{s}" for s in STATS],
                 "rival_name", *[f"rival_{s}" for s in STATS]]
+AWARD_COLUMNS = ["season", "award", "category", "status", "context"]
+
+
+def valid_seasons(series):
+    values = series.astype("string")
+    if not values.str.fullmatch(r"\d{4}-\d{2}").fillna(False).all():
+        return False
+    return bool(((values.str[:4].astype(int) + 1) % 100 == values.str[-2:].astype(int)).all())
 
 
 def load_career(root=ROOT):
@@ -28,15 +36,26 @@ def validate_career(games, awards):
     numeric = ["game", "team_points", "opp_points"] + [f"{r}_{s}" for r in ROLES for s in STATS]
     if not set(required + numeric).issubset(games.columns):
         raise ValueError("Campos obrigatórios ausentes no histórico.")
+    if not set(AWARD_COLUMNS).issubset(awards.columns):
+        raise ValueError("Campos obrigatórios ausentes no registro de conquistas.")
     for col in numeric:
         games[col] = pd.to_numeric(games[col], errors="raise")
         values = games[col].dropna()
+        if values.isin([float("inf"), float("-inf")]).any():
+            raise ValueError(f"Estatística não finita: {col}")
         if not col.endswith("impact") and ((values < 0) | (values % 1 != 0)).any():
             raise ValueError(f"Estatística inválida: {col}")
     if games[KEY + ["team", "opponent", "venue", "result", "team_points", "opp_points"]].isna().any().any():
         raise ValueError("Identificação ou placar ausente.")
+    if not valid_seasons(games.season) or any(games[col].astype("string").str.strip().eq("").any() for col in ("team", "opponent")):
+        raise ValueError("Temporada, equipe ou adversário inválido.")
     if games.duplicated(KEY).any() or not games.phase.isin(PHASES).all() or (games.game < 1).any():
         raise ValueError("Identificadores de partidas inválidos ou duplicados.")
+    if (games.game > games.phase.map({"Temporada regular": 82, "Playoffs": 28})).any():
+        raise ValueError("Número de jogo fora dos limites da fase.")
+    playoff_rounds = games.loc[games.phase.eq("Playoffs"), "round"].astype("string")
+    if playoff_rounds.isna().any() or playoff_rounds.str.strip().eq("").any():
+        raise ValueError("Rodada dos playoffs ausente.")
     if not games.venue.isin(["Casa", "Fora", "Não informado"]).all():
         raise ValueError("Mando de quadra inválido.")
     if ((games.team_points == games.opp_points) | (games.result != games.team_points.gt(games.opp_points).map({True: "W", False: "L"}))).any():
@@ -47,8 +66,12 @@ def validate_career(games, awards):
         limit = "opp_points" if role == "rival" else "team_points"
         if (games[f"{role}_points"] > games[limit]).any():
             raise ValueError(f"Pontos individuais incompatíveis: {role}")
-    if awards.duplicated(["season", "award"]).any() or not awards.status.isin(["Conquistado", "Não conquistado", "Em disputa"]).all():
+    if (not valid_seasons(awards.season) or awards[["award", "category"]].isna().any().any()
+            or any(awards[col].astype("string").str.strip().eq("").any() for col in ("award", "category"))
+            or awards.duplicated(["season", "award"]).any()
+            or not awards.status.isin(["Conquistado", "Não conquistado", "Em disputa"]).all()):
         raise ValueError("Registro de conquistas inválido.")
+    games["game"] = games.game.astype(int)
     games["phase_order"] = games.phase.map(dict(zip(PHASES, range(len(PHASES)))))
     games = games.sort_values(["season", "phase_order", "game"]).reset_index(drop=True)
     games["margin"] = games.team_points - games.opp_points

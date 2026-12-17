@@ -6,6 +6,7 @@ from pathlib import Path
 import altair as alt
 import pandas as pd
 import streamlit as st
+from version import VERSION
 
 
 GOLD = "#F4C759"
@@ -71,7 +72,7 @@ def hero_html(last):
       <div class="nba-brand">
         <h1>NBA <span>Analytics</span></h1>
         <p class="nba-person">Matheus Barros</p>
-        <p class="nba-team">{team} · MyCareer Eras</p>
+        <p class="nba-team">{team} · MyCareer Eras · V{VERSION}</p>
       </div>
       <div class="nba-last-game">
         <div class="nba-last-label">Último jogo registrado</div>
@@ -111,6 +112,9 @@ def render_chart(chart, **kwargs):
 
 
 def timeline(games, values, title, ylabel, colors):
+    if not games[list(values)].notna().any().any():
+        st.info(f"{title}: nenhum valor registrado neste recorte.")
+        return
     data = games.reset_index(drop=True).copy()
     data["ordem"] = data.index + 1
     data = data.rename(columns=values)
