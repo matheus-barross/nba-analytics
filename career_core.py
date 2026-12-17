@@ -10,11 +10,20 @@ PHASES = ["Temporada regular", "Playoffs"]
 STATS = ["points", "rebounds", "assists", "fgm", "fga", "blocks", "turnovers", "steals", "impact"]
 ROLES = ["player", "companion", "rival"]
 KEY = ["season", "phase", "game"]
+GAME_COLUMNS = ["season", "team", "phase", "game", "round", "opponent", "venue", "result", "team_points", "opp_points",
+                *[f"player_{s}" for s in STATS], "companion_name", *[f"companion_{s}" for s in STATS],
+                "rival_name", *[f"rival_{s}" for s in STATS]]
 
 
 def load_career(root=ROOT):
     games = pd.read_csv(root / "games.csv", keep_default_na=True)
     awards = pd.read_csv(root / "awards.csv")
+    return validate_career(games, awards)
+
+
+def validate_career(games, awards):
+    """Valida uma proposta em memória, sem alterar os arquivos originais."""
+    games = games.copy()
     required = KEY + ["team", "round", "opponent", "venue", "result", "team_points", "opp_points", "companion_name", "rival_name"]
     numeric = ["game", "team_points", "opp_points"] + [f"{r}_{s}" for r in ROLES for s in STATS]
     if not set(required + numeric).issubset(games.columns):

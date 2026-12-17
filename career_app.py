@@ -18,7 +18,7 @@ LABELS = {"points": "Pontos", "rebounds": "Rebotes", "assists": "Assistências",
           "turnovers": "Erros (TO)", "impact": "Impacto"}
 BASE = {"season": "Temporada", "phase": "Fase", "game": "Jogo", "round": "Rodada",
         "opponent": "Adversário", "venue": "Mando", "result": "Resultado",
-        "team_points": "Lakers", "opp_points": "Adversário (pts)", "margin": "Saldo"}
+        "team_points": "Seu time (pts)", "opp_points": "Adversário (pts)", "margin": "Saldo"}
 
 
 def fmt(value, digits=1, suffix=""):
@@ -61,11 +61,11 @@ def overview(games, all_games):
              ("Aproveitamento", fmt(s["win_rate"], suffix="%"))])
     metrics([("Pontos marcados / jogo", fmt(s["points_for"])), ("Pontos sofridos / jogo", fmt(s["points_against"])),
              ("Saldo médio", fmt(s["margin"]))])
-    timeline(games, {"team_points": "Lakers", "opp_points": "Adversário"}, "Evolução dos placares", "Pontos", [GOLD, PURPLE])
+    timeline(games, {"team_points": "Seu time", "opp_points": "Adversário"}, "Evolução dos placares", "Pontos", [GOLD, PURPLE])
     cumulative = games.assign(win_rate=games.result.eq("W").expanding().mean() * 100)
     timeline(cumulative, {"win_rate": "Aproveitamento"}, "Aproveitamento acumulado no recorte", "%", [GREEN])
     st.subheader("Histórico de partidas")
-    table(games, list(BASE), BASE)
+    table(games, ["season", "team", *[c for c in BASE if c != "season"]], {**BASE, "team": "Equipe"})
     st.subheader("Campanhas da carreira")
     st.caption("Todas as temporadas e fases registradas, independentemente do recorte acima.")
     summary = season_summary(all_games)
@@ -160,7 +160,7 @@ def highlights(games, role):
     chosen = st.selectbox("Escolher companheiro" if companion else "Escolher rival", ranked.name.tolist(), key=f"{role}_choice")
     matches = games[games[name_col].eq(chosen)]
     s = team_summary(matches)
-    metrics([("Jogos em comum (destaque)", len(matches)), ("Vitórias Lakers", s["wins"]), ("Derrotas Lakers", s["losses"])])
+    metrics([("Jogos em comum (destaque)", len(matches)), ("Vitórias do time", s["wins"]), ("Derrotas do time", s["losses"])])
     comparison = paired_summary(matches, role)
     comparison["stat"] = comparison.stat.map(LABELS)
     comparison["difference"] = comparison.player - comparison.other
@@ -173,7 +173,7 @@ def highlights(games, role):
 
 
 def trophy_room(games, awards):
-    st.caption("Legado de toda a carreira, independente dos filtros de partidas.")
+    st.caption("Legado de toda a carreira, independente dos filtros de partidas. Prêmios são atualizados separadamente dos jogos e somente após confirmação.")
     earned = awards[awards.status.eq("Conquistado")]
     metrics([(label, int(earned.award.eq(award).sum())) for award, label in [
         ("Campeão da NBA", "Títulos NBA"), ("MVP", "MVPs"), ("DPOY", "DPOYs"), ("MVP das Finais", "Finals MVP"), ("ROY", "ROY")]])
@@ -191,7 +191,7 @@ def trophy_room(games, awards):
     if champions:
         table(pd.DataFrame(champions), ["season", "name", "games", "points", "rebounds", "assists", "fg_pct", "score"],
               {**BASE, "name": "Companheiro MVP", "games": "Destaques", "points": "PPG", "rebounds": "RPG", "assists": "APG", "fg_pct": "FG (%)", "score": "Score MVP"})
-        st.caption("Líder por score entre os companheiros destacados em cada temporada, incluindo playoffs registrados. A campanha 2004–05 é provisória.")
+        st.caption("Líder por score entre os companheiros destacados em cada temporada, incluindo playoffs registrados. Campanhas em andamento têm classificação provisória.")
     st.subheader("Recordes individuais")
     recs = []
     for key in ["points", "rebounds", "assists", "blocks", "steals", "impact"]:
@@ -218,9 +218,11 @@ def trophy_room(games, awards):
 def main():
     st.set_page_config(page_title="NBA Analytics | Carreira", page_icon="🏀", layout="wide")
     st.title("NBA Analytics")
-    st.caption("MATHEUS BARROS · LOS ANGELES LAKERS · MYCAREER ERAS")
     games, awards = load_career()
     seasons = sorted(games.season.unique(), reverse=True)
+    latest = games[games.season.eq(seasons[0])]
+    last = latest.iloc[-1]
+    st.caption(f"MATHEUS BARROS · {last.team.upper()} · MYCAREER ERAS")
     c1, c2, c3, c4 = st.columns([1, 1, 1.5, 1])
     season = c1.selectbox("Temporada", seasons + ["Todas"], key="filter_season")
     chosen = games if season == "Todas" else games[games.season.eq(season)]
@@ -233,7 +235,7 @@ def main():
         chosen = chosen[chosen.opponent.eq(opponent)]
     if venue != "Todos":
         chosen = chosen[chosen.venue.eq(venue)]
-    st.caption(f"{len(chosen)} partidas no recorte · 2004–05 em andamento, 1ª rodada dos playoffs concluída")
+    st.caption(f"{len(chosen)} partidas no recorte · Último registro da carreira: {last.season} · {last.phase} #{last.game} vs {last.opponent}")
     tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Companheiros", "Sala de troféus"])
     for tab, view in zip(tabs[:4], [lambda: overview(chosen, games), lambda: player_view(chosen), lambda: highlights(chosen, "rival"), lambda: highlights(chosen, "companion")]):
         with tab:
@@ -247,7 +249,7 @@ def main():
     with tabs[4]:
         trophy_room(games, awards)
     st.divider()
-    st.caption("V0.5 · Snapshot da planilha de carreira (13/12/2026) · Somente leitura · Sem API ou IA integrada")
+    st.caption("V0.6 · Snapshot da planilha de carreira · Somente leitura · Sem API ou IA integrada")
 
 
 if __name__ == "__main__":

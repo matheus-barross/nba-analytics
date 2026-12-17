@@ -4,6 +4,7 @@ import unittest
 from streamlit.testing.v1 import AppTest
 
 from demo_app import load_demo_data
+from career_core import load_career
 from nba_core import summarize
 
 
@@ -23,7 +24,8 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(len(app.exception), 0)
         self.assertEqual([tab.label for tab in app.tabs], ["Desempenho coletivo", "Meu jogador", "Rivais", "Companheiros", "Sala de troféus"])
         self.assertEqual(len(app.button), 0)
-        self.assertEqual(app.metric[0].value, "86")
+        career, _ = load_career()
+        self.assertEqual(app.metric[0].value, str(int(career.season.eq(career.season.max()).sum())))
         app.selectbox(key="filter_season").set_value("2003-04").run()
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(app.metric[0].value, "99")

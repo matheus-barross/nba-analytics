@@ -1,23 +1,66 @@
-# NBA Analytics - V0.5
+# NBA Analytics - V0.6
 
 Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
 Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
 
-## Painel de carreira (V0.5)
+## Painel de carreira
 
-- 185 partidas: 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
+- Snapshot inicial da V0.5: 185 partidas, 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
   e 86 da campanha 2004-05 (77–5 na regular, 4–0 nos playoffs).
 - Cinco abas: desempenho coletivo, meu jogador, rivais, companheiros e sala de troféus.
 - Filtros de temporada, fase, adversário e mando de quadra; séries de playoffs,
   comparações individuais, recordes, metas e ranking de companheiros por score MVP.
-- Snapshot de 13/12/2026, proveniente da planilha pessoal de carreira. A planilha
-  continua sendo a fonte de registro; não há sincronização automática nem edição
-  no painel. Novos jogos podem ser incorporados mediante atualização dos CSVs.
+- Snapshot proveniente da planilha pessoal de carreira. A planilha continua sendo
+  a fonte de registro; o painel é somente leitura. Novos jogos podem ser incorporados
+  com o atualizador local da V0.6.
 
 Para abrir o novo painel de carreira localmente:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run career_app.py --server.address 127.0.0.1 --server.port 8502 --browser.gatherUsageStats false
+```
+
+## Atualizar os jogos da planilha (V0.6)
+
+1. Abra o Google Sheets da carreira e selecione a aba **Temporada Atual**.
+2. Em **Arquivo → Fazer download → Valores separados por vírgulas (.csv, página atual)**, baixe a aba.
+3. No Windows, abra `Atualizar_NBA.cmd` com dois cliques. Alternativamente, no PowerShell, na pasta do projeto:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m streamlit run update_app.py --server.address 127.0.0.1 --server.port 8503 --browser.gatherUsageStats false
+   ```
+
+4. Selecione o CSV. Confira os novos jogos, campos completados e divergências.
+   Campos ausentes no arquivo não apagam dados conhecidos. Correções de valores já
+   preenchidos exigem marcar a opção correspondente e conferir a prévia. Ao corrigir
+   a identidade de um destaque, preserva-se a separação entre os atletas; estatísticas
+   vazias do novo jogador não são herdadas do anterior.
+5. Clique **Salvar atualização local**. O atualizador modifica somente `career_data/games.csv`,
+   de forma atômica, e cria uma cópia do snapshot anterior em `data/career_backups/` (fora do Git).
+6. Para visualizar no site privado, revise e publique pelo Git:
+
+   ```powershell
+   git add career_data/games.csv
+   git commit -m "dados: atualiza partidas da carreira"
+   git push origin main
+   ```
+
+Se não houver alterações, não é necessário salvar nem criar um commit. A demonstração
+continua somente leitura, sem upload ou gravação na nuvem. A importação não atualiza
+os prêmios de `career_data/awards.csv` automaticamente: isso exige confirmação do resultado.
+
+O importador reconhece os cabeçalhos das duas fases e a temporada/equipe da aba,
+não depende da posição exata das linhas e aceita o CSV em UTF-8 (ponto ou vírgula decimal).
+Partidas incompletas, duplicadas, placares incompatíveis e mudanças de equipe no meio
+da mesma temporada são bloqueados. Compromissos agendados sem resultado são ignorados.
+Se a planilha mudar de estrutura, o importador deve ser revisado; novas temporadas
+com o mesmo formato podem ser importadas quando a temporada anterior estiver arquivada.
+O CSV de origem, notas pessoais, credenciais e backups não são enviados ao GitHub.
+
+Modo de linha de comando (opcional; prévia sem gravação por padrão):
+
+```powershell
+.\.venv\Scripts\python.exe career_import.py "C:\caminho\Temporada Atual.csv"
 ```
 
 ## Executar no Windows
@@ -54,6 +97,8 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 
 - `career_app.py`: painel de carreira e visualizações de todas as temporadas.
 - `career_core.py`: validação, métricas, rankings e comparações equivalentes.
+- `career_import.py`: leitura da exportação CSV, prévia, validação, fusão e backup.
+- `update_app.py` e `Atualizar_NBA.cmd`: atualizador visual exclusivamente local.
 - `career_data/games.csv` e `career_data/awards.csv`: snapshot aprovado para uso privado.
 - `app.py`: filtros, abas, formulários, tabelas e indicadores.
 - `nba_core.py`: regras coletivas e persistência de jogos.
@@ -69,7 +114,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração privada na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-A V0.5 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+A V0.6 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
 SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
 para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 
@@ -121,6 +166,5 @@ de API nem credenciais no repositório.
 
 ## Próximas etapas
 
-Validar a apresentação da V0.5 na hospedagem privada, coletar feedback e incorporar
-novas rodadas dos playoffs conforme forem registradas. A evolução futura pode incluir
-importação local de snapshots sem API e um painel de rivalidades por evolução histórica.
+Incorporar novas rodadas dos playoffs usando o atualizador, coletar feedback da
+hospedagem privada e evoluir o painel de rivalidades por histórico de confrontos.
