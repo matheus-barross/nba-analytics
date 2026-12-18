@@ -33,9 +33,9 @@ def record_board(games):
             continue
         value = known[column].max()
         for row in known[known[column].eq(value)].itertuples(index=False):
-            rows.append({"indicator": label, "value": value, "coverage": len(known),
+            rows.append({"indicator": label, "value": value, "coverage": len(known), "origin": getattr(row, 'origin', 'Desconhecido'), "mode": getattr(row, 'mode', 'Desconhecido'),
                          **{key: getattr(row, key) for key in MATCH}})
-    return pd.DataFrame(rows, columns=["indicator", "value", "coverage", *MATCH])
+    return pd.DataFrame(rows, columns=["indicator", "value", "coverage", *MATCH, "origin", "mode"])
 
 
 def top_games(games, column, limit=10):

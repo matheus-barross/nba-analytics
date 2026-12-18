@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from career_core import GAME_COLUMNS, KEY, ROOT, STATS, validate_career
+from game_source import MODES, ORIGINS, UNKNOWN, classify_note, explicit_class
 
 
 class ImportErrorDetail(ValueError):
@@ -91,7 +92,11 @@ def _header_map(row, line):
     missing = [label for label in required.values() if label not in h]
     if missing:
         raise ImportErrorDetail(f"Linha {line}: cabeçalho incompleto: {', '.join(missing)}.")
-    return phase, {field: h[label] for field, label in required.items()}
+    fields = {field: h[label] for field, label in required.items()}
+    for key, label in [("note", "nota / contexto"), ("mode", "modalidade"), ("origin", "origem do registro")]:
+        if label in h:
+            fields[key] = h[label]
+    return phase, fields
 
 
 def parse_current_season(content):
@@ -139,8 +144,16 @@ def parse_current_season(content):
         parsed = {field: None for field in GAME_COLUMNS}
         parsed.update(season=season, team=team, phase=phase)
         for field in fields:
+            if field in ("note", "mode", "origin"):
+                continue
             v = cell(field)
             parsed[field] = number(v, field, line) if field in NUMERIC else v
+        mode, origin = classify_note(cell("note"))
+        try:
+            parsed["mode"] = explicit_class(cell("mode"), MODES) if cell("mode") is not None else mode
+            parsed["origin"] = explicit_class(cell("origin"), ORIGINS) if cell("origin") is not None else origin
+        except ValueError as exc:
+            raise ImportErrorDetail(f"Linha {line}: {exc}") from exc
         if any(parsed[k] is None for k in ["opponent", "result", "team_points", "opp_points"]):
             raise ImportErrorDetail(f"Linha {line}: jogo {parsed['game']} ({phase}) incompleto: adversário, W/L e ambos os placares são obrigatórios.")
         if phase == "Playoffs" and not parsed["round"]:
@@ -167,7 +180,7 @@ def parse_current_season(content):
 
 
 def missing(value, field):
-    return pd.isna(value) or (field == "venue" and value == "Não informado")
+    return pd.isna(value) or (field == "venue" and value == "Não informado") or (field in ("mode", "origin") and value == UNKNOWN)
 
 
 def equal(a, b, field):

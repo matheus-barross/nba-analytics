@@ -7,6 +7,8 @@ import streamlit as st
 from career_core import PHASES
 from career_ui import BASE, GOLD, PURPLE, fmt, metrics, render_chart, table
 from records_core import RECORDS, career_milestones, evolution, record_board, streak_campaigns, streaks, top_games
+from game_source import MODES
+from analysis_core import ORIGIN_FILTERS, filter_source
 
 
 def records_view(games):
@@ -14,9 +16,14 @@ def records_view(games):
     c1, c2 = st.columns(2, gap="small", wrap=True)
     season = c1.selectbox("Temporada dos recordes", ["Todas"] + sorted(games.season.unique(), reverse=True), key="records_season")
     phase = c2.selectbox("Fase dos recordes", ["Todas"] + PHASES, key="records_phase")
+    c3, c4 = st.columns(2, gap="small", wrap=True)
+    mode = c3.selectbox("Modalidade dos recordes", ["Todas"] + MODES, key="records_mode")
+    origin = c4.selectbox("Origem dos recordes", ORIGIN_FILTERS, index=1, key="records_origin")
     by_phase = games if phase == "Todas" else games[games.phase.eq(phase)]
+    by_phase = filter_source(by_phase, mode, origin)
     scope = by_phase if season == "Todas" else by_phase[by_phase.season.eq(season)]
     st.caption(f"Recordes e sequências: {len(scope)} partidas registradas.")
+    st.caption("Por padrão, recordes excluem jogos explicitamente estimados. As origens desconhecidas não equivalem a box scores confirmados; altere a origem para consultar o histórico oficial completo. As sequências quebram nos jogos excluídos.")
     if scope.empty:
         st.info("Nenhuma partida registrada nesta temporada e fase.")
     else:
@@ -34,7 +41,7 @@ def single_game_records(games):
                  ["player_blocks", "player_steals", "player_impact"], ["team_points", "margin"]]:
         metrics([(f"Recorde: {RECORDS[c]}", fmt(marks.get(RECORDS[c]), 1 if c == "player_impact" else 0)) for c in cols])
     with st.expander("Partidas dos recordes (incluindo empates)", expanded=True):
-        table(board, ["indicator", "value", "season", "phase", "game", "opponent", "result", "coverage"],
+        table(board, ["indicator", "value", "season", "phase", "game", "opponent", "result", "mode", "origin", "coverage"],
               {**BASE, "indicator": "Recorde", "value": "Marca", "coverage": "Jogos com dados"})
     st.caption("Recordes consideram apenas os valores registrados. Todos os empates na melhor marca são exibidos.")
 
@@ -53,8 +60,8 @@ def single_game_records(games):
                      alt.Tooltip(f"{column}:Q", title=RECORDS[column], format=".1f")]
         ).properties(title=RECORDS[column], height=max(150, len(chart_rows) * 28))
         render_chart(chart)
-        table(ranked, ["rank", "season", "phase", "game", "opponent", column, "result", "team_points", "opp_points"] if column != "team_points" else
-              ["rank", "season", "phase", "game", "opponent", column, "result", "opp_points"],
+        table(ranked, ["rank", "season", "phase", "game", "opponent", "mode", "origin", column, "result", "team_points", "opp_points"] if column != "team_points" else
+              ["rank", "season", "phase", "game", "opponent", "mode", "origin", column, "result", "opp_points"],
               {**BASE, "rank": "Posição", column: RECORDS[column]})
 
 
@@ -82,7 +89,7 @@ def sequence_view(games):
 
 def milestone_view(games):
     st.subheader("Marcos acumulados da carreira")
-    st.caption("Toda a carreira registrada, independentemente dos filtros. Totais individuais são somas das estatísticas conhecidas, não estimativas dos jogos sem dados.")
+    st.caption("Toda a carreira registrada, independentemente dos filtros, incluindo registros explicitamente estimados. Campos vazios não são preenchidos; consulte a qualidade dos dados para separar as origens.")
     totals, history = career_milestones(games)
     for offset in range(0, len(totals), 3):
         cols = st.columns(3, gap="small", wrap=True)

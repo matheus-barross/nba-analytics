@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.1.0 — 18/12/2026
+
+- Evolução analítica após feedback funcional da V1.0.0: classificação de modalidades e origens, qualidade dos dados, séries de playoffs, rivalidades históricas, médias móveis, linha do tempo e Scouts.
+- 185 registros anteriores preservados; 7 jogos explicitamente estimados permanecem no legado, mas são excluídos por padrão dos recordes. Classificações inferidas não são confirmadas.
+- Importados 13 checkpoints numéricos de Scout, sem as narrativas ou recomendações privadas. Atualizador local de eventos e Scouts com backup.
+- Eixo percentual do aproveitamento corrigido. Sem nova dependência ou alteração da hospedagem privada.
+
 ## 1.0.0 — 17/12/2026
 
 - Primeira versão estável do projeto pessoal, com as sete abas da V0.9 preservadas.

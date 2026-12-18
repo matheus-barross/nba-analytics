@@ -74,7 +74,7 @@ class ReleaseTests(unittest.TestCase):
         with patch("career_core.load_career", return_value=(sample, self.awards)):
             app = AppTest.from_file(str(APP), default_timeout=60).run()
             self.assertEqual(len(app.exception), 0)
-            self.assertEqual(len(app.tabs), 7)
+            self.assertEqual(len(app.tabs), 8)
             self.assertTrue(any("Nenhum recorde individual" in e.value for e in app.info))
             self.assertEqual(next(m.value for m in app.metric if m.label == "Recorde: Pontos individuais"), "—")
             self.assertEqual(next(m.value for m in app.metric if m.label == "Total registrado: Pontos"), "—")

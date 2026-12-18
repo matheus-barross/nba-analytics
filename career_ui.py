@@ -18,7 +18,7 @@ LABELS = {"points": "Pontos", "rebounds": "Rebotes", "assists": "Assistências",
           "fg_pct": "FG%", "blocks": "Tocos", "steals": "Roubos",
           "turnovers": "Erros (TO)", "impact": "Impacto"}
 BASE = {"season": "Temporada", "phase": "Fase", "game": "Jogo", "round": "Rodada",
-        "opponent": "Adversário", "venue": "Mando", "result": "Resultado",
+        "opponent": "Adversário", "venue": "Mando", "result": "Resultado", "mode": "Modalidade", "origin": "Origem do registro",
         "team_points": "Seu time (pts)", "opp_points": "Adversário (pts)", "margin": "Saldo"}
 
 
@@ -119,9 +119,11 @@ def timeline(games, values, title, ylabel, colors):
     data["ordem"] = data.index + 1
     data = data.rename(columns=values)
     cols = list(values.values())
+    percent = ylabel == "%"
     chart = alt.Chart(data).transform_fold(cols, as_=["Série", "Valor"]).mark_line(point=alt.OverlayMarkDef(size=22), strokeWidth=2).encode(
         x=alt.X("ordem:Q", title="Partida no recorte", axis=alt.Axis(tickMinStep=1)),
-        y=alt.Y("Valor:Q", title=ylabel, scale=alt.Scale(zero=False)),
+        y=alt.Y("Valor:Q", title=ylabel, scale=alt.Scale(domain=[0, 100]) if percent else alt.Scale(zero=False),
+                axis=alt.Axis(format=".0f", tickCount=6) if percent else alt.Axis()),
         color=alt.Color("Série:N", scale=alt.Scale(domain=cols, range=colors), legend=alt.Legend(title=None, orient="bottom")),
         tooltip=[alt.Tooltip("match:N", title="Partida"), alt.Tooltip("opponent:N", title="Adversário"),
                  "Série:N", alt.Tooltip("Valor:Q", format=".1f")],

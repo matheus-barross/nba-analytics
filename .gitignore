@@ -11,3 +11,4 @@ data/
 .streamlit/secrets.toml
 /*.csv
 career_data/.games_*.tmp
+career_data/.context_*.tmp

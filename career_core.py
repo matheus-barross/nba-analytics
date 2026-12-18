@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pandas as pd
+from game_source import MODES, ORIGINS, UNKNOWN
 
 
 ROOT = Path(__file__).resolve().parent / "career_data"
@@ -12,7 +13,7 @@ ROLES = ["player", "companion", "rival"]
 KEY = ["season", "phase", "game"]
 GAME_COLUMNS = ["season", "team", "phase", "game", "round", "opponent", "venue", "result", "team_points", "opp_points",
                 *[f"player_{s}" for s in STATS], "companion_name", *[f"companion_{s}" for s in STATS],
-                "rival_name", *[f"rival_{s}" for s in STATS]]
+                "rival_name", *[f"rival_{s}" for s in STATS], "mode", "origin"]
 AWARD_COLUMNS = ["season", "award", "category", "status", "context"]
 
 
@@ -38,6 +39,14 @@ def validate_career(games, awards):
         raise ValueError("Campos obrigatórios ausentes no histórico.")
     if not set(AWARD_COLUMNS).issubset(awards.columns):
         raise ValueError("Campos obrigatórios ausentes no registro de conquistas.")
+    # Snapshots anteriores continuam legíveis; ausência de classificação não é evidência.
+    for column, options in [("mode", MODES), ("origin", ORIGINS)]:
+        if column not in games:
+            games[column] = UNKNOWN
+        else:
+            games[column] = games[column].astype("string").fillna(UNKNOWN).replace("", UNKNOWN)
+        if not games[column].isin(options).all():
+            raise ValueError(f"Classificação inválida: {column}")
     for col in numeric:
         games[col] = pd.to_numeric(games[col], errors="raise")
         values = games[col].dropna()

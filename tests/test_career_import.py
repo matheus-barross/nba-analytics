@@ -83,6 +83,17 @@ class ImportTests(unittest.TestCase):
             self.assertIsNone(save_plan(plan, self.root))
             self.assertEqual((self.root / "games.csv").read_bytes(), self.original)
 
+    def test_classification_extracted_without_publishing_note(self):
+        row = self.regular[0].copy()
+        row[-1] = "Jogado manualmente. NOTA PRIVADA DE TESTE."
+        plan = prepare_import(fixture([row], []), self.root)
+        self.assertEqual(plan.fills.campo.tolist(), ["mode"])
+        updated = plan.proposed[plan.proposed.season.eq("2004-05") & plan.proposed.phase.eq("Temporada regular")].iloc[0]
+        self.assertEqual(updated['mode'], "Manual")
+        self.assertNotIn("NOTA PRIVADA", plan.proposed.to_csv())
+        row[-1] = "Jogo simulado (inferido: minutos)."
+        self.assertFalse(prepare_import(fixture([row], []), self.root).changed)
+
     def test_append_and_backup_then_idempotent(self):
         new = self.playoffs[-1].copy()
         new[0], new[1], new[2] = "2", "Adversário de teste", "Rodada de teste"

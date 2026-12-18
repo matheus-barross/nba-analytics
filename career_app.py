@@ -11,6 +11,9 @@ from career_ui import (GOLD, PURPLE, BLUE, GREEN, LABELS, BASE, fmt, metrics, ta
 from rivalry_core import rival_ranking
 from rivalry_views import franchise_view, rival_history
 from records_views import records_view
+from game_source import MODES
+from analysis_core import ORIGIN_FILTERS, filter_source
+from analysis_views import trend_view, playoffs_comparison, rival_evolution, history_view
 from version import VERSION
 
 
@@ -58,9 +61,10 @@ def player_view(games):
     with right:
         timeline(games, {"player_rebounds": "Rebotes", "player_assists": "Assistências"}, "Rebotes e assistências", "Por partida", [PURPLE, BLUE])
     timeline(games, {"player_impact": "Impacto"}, "Impacto individual registrado", "Impacto", [GOLD])
+    trend_view(games)
     st.subheader("Estatísticas por jogo")
     g = games.assign(fg_pct=games.player_fgm.div(games.player_fga.where(games.player_fga.gt(0))) * 100)
-    cols = ["season", "phase", "round", "game", "opponent"]
+    cols = ["season", "phase", "round", "game", "opponent", "mode", "origin"]
     labels = {**BASE, **{f"player_{k}": v for k, v in LABELS.items()}, "fg_pct": "FG%", "player_fgm": "FGM", "player_fga": "FGA"}
     table(g, cols + ["player_points", "player_rebounds", "player_assists", "player_fgm", "player_fga", "fg_pct", "player_blocks", "player_steals", "player_turnovers", "player_impact"], labels)
     incomplete = [f"{LABELS[k]}: {stats['coverage'][k]}/{len(games)}" for k in LABELS if stats["coverage"][k] < len(games)]
@@ -198,6 +202,7 @@ def trophy_room(games, awards):
               {**BASE, "name": "Companheiro MVP", "games": "Destaques", "points": "PPG", "rebounds": "RPG", "assists": "APG", "fg_pct": "FG (%)", "score": "Score MVP"})
         st.caption("Líder por score entre os companheiros destacados em cada temporada, incluindo playoffs registrados. Campanhas em andamento têm classificação provisória.")
     st.subheader("Recordes individuais")
+    st.caption("Resumo do histórico completo, inclusive jogos estimados. Na aba Recordes, consulte as marcas sem estimativas e a origem de cada jogo.")
     recs = []
     for key in ["points", "rebounds", "assists", "blocks", "steals", "impact"]:
         known = games.dropna(subset=[f"player_{key}"])
@@ -205,9 +210,9 @@ def trophy_room(games, awards):
             continue
         value = known[f"player_{key}"].max()
         for _, row in known[known[f"player_{key}"].eq(value)].iterrows():
-            recs.append({"indicador": LABELS[key], "valor": value, "season": row.season, "phase": row.phase, "game": row.game, "opponent": row.opponent})
+            recs.append({"indicador": LABELS[key], "valor": value, "season": row.season, "phase": row.phase, "game": row.game, "opponent": row.opponent, "origin": row.origin})
     if recs:
-        table(pd.DataFrame(recs), ["indicador", "valor", "season", "phase", "game", "opponent"], {**BASE, "indicador": "Recorde", "valor": "Marca"})
+        table(pd.DataFrame(recs), ["indicador", "valor", "season", "phase", "game", "opponent", "origin"], {**BASE, "indicador": "Recorde", "valor": "Marca"})
     else:
         st.info("Nenhum recorde individual disponível; ainda não há estatísticas registradas.")
     best = games.dropna(subset=["player_impact"]).sort_values("player_impact", ascending=False)
@@ -234,16 +239,24 @@ def render_dashboard(games, awards):
         phase = c2.selectbox("Fase", ["Todas"] + PHASES, key="filter_phase")
         opponent = c3.selectbox("Adversário", ["Todos"] + sorted(games.opponent.unique()), key="filter_opponent")
         venue = c4.selectbox("Mando", ["Todos", "Casa", "Fora", "Não informado"], key="filter_venue")
+        c5, c6 = st.columns(2, gap="small", wrap=True)
+        mode = c5.selectbox("Modalidade", ["Todas"] + MODES, key="filter_mode")
+        origin = c6.selectbox("Origem do registro", ORIGIN_FILTERS, key="filter_origin")
     chosen = games if season == "Todas" else games[games.season.eq(season)]
     if phase != "Todas":
         chosen = chosen[chosen.phase.eq(phase)]
+    quality_scope = chosen
+    chosen = filter_source(chosen, mode, origin)
+    historical = filter_source(games, mode, origin)
     if venue != "Todos":
         chosen = chosen[chosen.venue.eq(venue)]
     franchise_scope = chosen
     if opponent != "Todos":
         chosen = chosen[chosen.opponent.eq(opponent)]
     st.caption(f"{len(chosen)} partidas no recorte · {len(games)} partidas na carreira")
-    tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus", "Recordes"])
+    if chosen.origin.eq("Estimado").any():
+        st.caption(f"{int(chosen.origin.eq('Estimado').sum())} jogos estimados neste recorte. Use Origem do registro para excluí-los.")
+    tabs = st.tabs(["Desempenho coletivo", "Meu jogador", "Rivais", "Franquias", "Companheiros", "Sala de troféus", "Recordes", "Histórico e dados"])
     for tab, view in zip([tabs[0], tabs[1], tabs[2], tabs[4]], [lambda: overview(chosen, games), lambda: player_view(chosen), lambda: highlights(chosen, "rival"), lambda: highlights(chosen, "companion")]):
         with tab:
             if chosen.empty:
@@ -253,12 +266,17 @@ def render_dashboard(games, awards):
     with tabs[1]:
         career_player_summary(games)
         season_goals(games)
+    with tabs[2]:
+        rival_evolution(historical)
     with tabs[3]:
         franchise_view(franchise_scope, opponent)
+        playoffs_comparison(historical)
     with tabs[5]:
         trophy_room(games, awards)
     with tabs[6]:
         records_view(games)
+    with tabs[7]:
+        history_view(games, awards, quality_scope)
     st.divider()
     st.caption(f"NBA Analytics V{VERSION} · Snapshot da planilha de carreira · Somente leitura")
 

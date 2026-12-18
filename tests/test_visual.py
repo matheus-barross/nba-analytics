@@ -60,7 +60,7 @@ class VisualTests(unittest.TestCase):
         games, awards = load_career()
         app = AppTest.from_file(str(ROOT / "demo_app.py"), default_timeout=60).run()
         self.assertEqual(len(app.exception), 0)
-        self.assertEqual(len(app.tabs), 7)
+        self.assertEqual(len(app.tabs), 8)
         self.assertEqual(len(app.button), 0)
         newest = games[games.season.eq(games.season.max())]
         self.assertEqual(app.metric[0].value, str(len(newest)))

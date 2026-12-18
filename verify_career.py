@@ -21,7 +21,7 @@ def audit(root=ROOT):
             "companion_known": int(games.companion_name.notna().sum()),
             "rival_known": int(games.rival_name.notna().sum()),
             "coverage": player_summary(games)["coverage"], "gaps": gaps,
-            "awards": awards.status.value_counts().to_dict()}
+            "awards": awards.status.value_counts().to_dict(), "modes": games['mode'].value_counts().to_dict(), "origins": games.origin.value_counts().to_dict()}
 
 
 def main():
@@ -39,6 +39,8 @@ def main():
         print(f"  {row.season} | {row.phase}: {row.games} jogos ({row.wins}-{row.losses})")
     print(f"\nMando conhecido: {result['venue_known']}/{total}")
     print(f"Destaques registrados: companheiros {result['companion_known']}/{total}; rivais {result['rival_known']}/{total}")
+    print("Modalidades: " + "; ".join(f"{k}: {v}" for k, v in result["modes"].items()))
+    print("Origens: " + "; ".join(f"{k}: {v}" for k, v in result["origins"].items()))
     coverage = result["coverage"]
     partial = [f"{stat}: {coverage[stat]}/{total}" for stat in [*STATS, "fg_pct"] if coverage[stat] < total]
     print("Cobertura individual parcial: " + ("; ".join(partial) if partial else "nenhuma"))

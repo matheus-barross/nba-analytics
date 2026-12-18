@@ -1,9 +1,9 @@
-# NBA Analytics - V1.0.0
+# NBA Analytics - V1.1.0
 
 Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
 Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
 
-> Primeira versão estável. Uso pessoal e privado, com dados do save no NBA 2K;
+> Evolução analítica da primeira versão estável. Uso pessoal e privado, com dados do save no NBA 2K;
 > não é uma base de estatísticas oficiais da NBA. Ausências são preservadas.
 
 ## Uso cotidiano
@@ -15,7 +15,8 @@ Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
 | Conferir a atualização | Revise a prévia; salve somente se os jogos e divergências estiverem corretos |
 | Validar os dados | Execute o diagnóstico abaixo (somente leitura) |
 | Atualizar o site | Faça commit apenas das alterações autorizadas e envie ao GitHub (instruções abaixo) |
-| Receber feedback | Use o [roteiro de teste da V1.0](docs/TESTE_ACEITACAO_V1.md) |
+| Atualizar eventos e Scouts | Abra `Atualizar_Historico.cmd` para registrar eventos confirmados ou importar o CSV da aba BD Scout |
+| Receber feedback | Use o [roteiro de teste da V1.0](docs/TESTE_ACEITACAO_V1.md) e as verificações da V1.1 abaixo |
 
 No PowerShell, dentro da pasta `nba-analytics`:
 
@@ -38,12 +39,55 @@ Não há necessidade de excluir ou recriar a aplicação. Veja o [histórico de 
 
 - Snapshot inicial da V0.5: 185 partidas, 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
   e 86 da campanha 2004-05 (77–5 na regular, 4–0 nos playoffs).
-- Sete abas: desempenho coletivo, meu jogador, rivais, franquias, companheiros, sala de troféus e recordes.
+- Oito abas: desempenho coletivo, meu jogador, rivais, franquias, companheiros, sala de troféus, recordes e histórico e dados.
 - Filtros de temporada, fase, adversário e mando de quadra; séries de playoffs,
   comparações individuais, recordes, metas e ranking de companheiros por score MVP.
 - Snapshot proveniente da planilha pessoal de carreira. A planilha continua sendo
   a fonte de registro; o painel é somente leitura. Novos jogos podem ser incorporados
   com o atualizador local da V0.6.
+
+## Evolução analítica (V1.1)
+
+- Filtros gerais de modalidade (Manual, Simulado, Desconhecido) e origem do registro
+  (Registro direto, Reconstruído de prints, Reconstruído parcial, Estimado, Desconhecido).
+  A classificação inicial foi reconciliada por temporada/fase/jogo, adversário, resultado
+  e ambos os placares com a planilha de carreira. Não foram alterados placares ou estatísticas.
+- 26 jogos manuais, 62 simulados e 97 desconhecidos; exemplos inferidos por minutos permanecem
+  desconhecidos. Há 7 jogos explicitamente estimados, 32 reconstruídos de prints e 4 parciais.
+  Origem desconhecida não é sinônimo de registro direto. O histórico completo preserva 185 jogos.
+- Por padrão, a aba Recordes exclui jogos estimados das marcas e sequências; a seleção
+  `Todas` restaura a base completa. Lacunas quebram sequências. Totais acumulados e sala
+  de troféus mantêm o legado completo, com origem explícita na tabela de recordes.
+- Meu jogador: médias móveis de 5/10 partidas do recorte, reiniciadas por temporada/fase,
+  exigindo N observações conhecidas. FG% ponderado; partidas filtradas não são interpoladas.
+- Franquias: comparação de séries de playoffs do mesmo adversário em todas as temporadas.
+  Rivais: evolução de médias pareadas por campanha/fase de um atleta. Ambos respeitam
+  modalidade e origem, mas não o filtro geral de temporada ou adversário.
+- Histórico e dados: cobertura por temporada/fase, partidas a revisar, linha do tempo de
+  recordes não estimados e conquistas confirmadas, mais eventos manuais. Scout: 13 checkpoints
+  originais, notas internas e campanha posterior; não são probabilidades ou notas oficiais.
+- Narrativas, recomendações e notas privadas da planilha não integram o snapshot. A data
+  do Scout é a data de elaboração do relatório, não a data fictícia de uma partida no save.
+- Correção do eixo percentual do aproveitamento acumulado: escala 0–100, rótulos inteiros.
+
+### Atualizar dados novos
+
+O fluxo de partidas continua em `Atualizar_NBA.cmd`. O importador reconhece somente
+classificações explícitas da coluna `Nota / contexto`, sem publicar o texto, e aceita
+colunas opcionais `Modalidade` e `Origem do registro`. Valores desconhecidos não apagam
+classificações conhecidas. Inferências de modalidade permanecem desconhecidas.
+
+Para manter o histórico de eventos e Scouts, abra `Atualizar_Historico.cmd` (local, porta 8504):
+
+1. **Eventos**: informe temporada, fase/jogo quando conhecido, tipo, evento e fonte.
+   Lesões e trocas não são inferidas; só registre fatos confirmados.
+2. **Scouts**: exporte a aba `BD Scout` em CSV UTF-8. O importador usa somente as 16
+   colunas iniciais, descarta narrativas, preserva checkpoints antigos e bloqueia divergências.
+3. Confira e salve a prévia local; os backups ficam em `data/career_backups/`, fora do Git.
+4. Revise e publique apenas arquivos aprovados: `career_data/events.csv` e/ou
+   `career_data/scout_history.csv`. Não publique o CSV bruto da planilha.
+
+O site hospedado continua somente leitura. Não é necessária API nem assinatura adicional.
 
 ## Central de recordes (V0.9)
 
@@ -212,7 +256,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração privada na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-A V1.0.0 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+A V1.1.0 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
 SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
 para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 
@@ -265,5 +309,5 @@ de API nem credenciais no repositório.
 ## Próximas etapas
 
 Incorporar novas rodadas dos playoffs usando o atualizador, coletar feedback de
-usuários convidados e revisar melhorias a partir do uso real. A V1.0.0 é o checkpoint
-estável; novos recursos podem ser planejados sem alterar o histórico da versão.
+usuários convidados e revisar melhorias a partir do uso real. A V1.1.0 amplia o
+checkpoint estável da V1.0.0, sem substituir o histórico das versões anteriores.
