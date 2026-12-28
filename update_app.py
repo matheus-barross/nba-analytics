@@ -1,4 +1,4 @@
-"""Tela de atualização LOCAL; não é a entrada da hospedagem privada."""
+"""Tela de atualização LOCAL; não é a entrada da demonstração hospedada."""
 
 import hashlib
 
@@ -84,7 +84,7 @@ def main():
             return
         try:
             backup = save_plan(plan)
-            st.session_state.update_success = f"Última atualização salva: {len(plan.proposed)} partidas. Backup local: {backup.name}. Para atualizar o site privado, publique pelo Git."
+            st.session_state.update_success = f"Última atualização salva: {len(plan.proposed)} partidas. Backup local: {backup.name}. Para atualizar o site, revise os dados e publique pelo Git."
             st.rerun()
         except (ValueError, OSError) as e:
             st.error(f"Não foi possível salvar: {e}")

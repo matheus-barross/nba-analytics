@@ -30,7 +30,7 @@ def main():
         st.success(st.session_state.context_success)
     section = st.radio("Atualizar", ["Eventos", "Scouts"], horizontal=True)
     if section == "Eventos":
-        st.caption("Só registre fatos confirmados do save. As informações serão visíveis na demonstração privada após a publicação.")
+        st.caption("Só registre fatos confirmados do save. Após publicação no GitHub público, estas informações poderão ser consultadas por qualquer pessoa. Não inclua dados pessoais ou links privados.")
         season = st.selectbox("Temporada", sorted(games.season.unique(), reverse=True))
         phase = st.selectbox("Fase", ["Não informada"] + PHASES)
         phase_value = None if phase == "Não informada" else phase

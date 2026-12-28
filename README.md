@@ -1,16 +1,41 @@
 # NBA Analytics - V1.1.0
 
-Aplicação pessoal para acompanhar a carreira de Matheus Barros no NBA 2K (MyCareer Eras).
-Projeto de aprendizado: Python, Streamlit, pandas, Altair, SQLite, testes e Git.
+Projeto de portfólio de **Matheus Barros**: aplicação de análise esportiva para acompanhar uma carreira fictícia no NBA 2K (MyCareer Eras), unindo análise de dados, indicadores interativos, validação e versionamento.
 
-> Evolução analítica da primeira versão estável. Uso pessoal e privado, com dados do save no NBA 2K;
-> não é uma base de estatísticas oficiais da NBA. Ausências são preservadas.
+**[Acessar a demonstração interativa](https://nba-analytics-matheus-barross.streamlit.app)** · [Histórico de versões](CHANGELOG.md)
+
+Python 3.13 · Streamlit · pandas · Altair · SQLite · Git · unittest
+
+> Projeto independente e educacional, sem vínculo oficial com NBA, NBA 2K ou suas organizações. Os dados representam partidas do save, não estatísticas reais da NBA. Ausências e estimativas são explicitamente identificadas.
+
+## O que o projeto demonstra
+
+- Análise de desempenho coletivo e individual, séries de playoffs, franquias, rivalidades, recordes e evolução temporal.
+- Pipeline de atualização por CSV com validação, prévia de divergências, persistência atômica e backups locais.
+- Governança de dados: distinção entre valores ausentes, reconstruídos e estimados; comparações pareadas e métricas ponderadas.
+- Separação entre demonstração somente leitura, atualizadores locais, regras analíticas e testes automatizados.
+
+O checkpoint V1.1.0 inclui **185 jogos, 13 checkpoints de Scout e 69 testes automatizados aprovados** (18/12/2026). O histórico acompanha o progresso do save, não uma base ao vivo da NBA.
+
+## Executar a demonstração localmente
+
+No PowerShell, com Git e Python 3.13 instalados:
+
+```powershell
+git clone https://github.com/matheus-barross/nba-analytics.git
+cd nba-analytics
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run demo_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```
+
+Não são necessárias chaves de API, acesso à planilha original ou conta adicional para execução local.
 
 ## Uso cotidiano
 
 | Quero… | Como fazer |
 |---|---|
-| Consultar o painel | Abra o link privado do Streamlit com o e-mail autorizado ou execute `demo_app.py` localmente |
+| Consultar o painel | Abra a demonstração no Streamlit ou execute `demo_app.py` localmente |
 | Registrar novas partidas | Atualize a planilha de carreira, exporte **Temporada Atual** em CSV e abra `Atualizar_NBA.cmd` |
 | Conferir a atualização | Revise a prévia; salve somente se os jogos e divergências estiverem corretos |
 | Validar os dados | Execute o diagnóstico abaixo (somente leitura) |
@@ -173,7 +198,7 @@ Para abrir o novo painel de carreira localmente:
    vazias do novo jogador não são herdadas do anterior.
 5. Clique **Salvar atualização local**. O atualizador modifica somente `career_data/games.csv`,
    de forma atômica, e cria uma cópia do snapshot anterior em `data/career_backups/` (fora do Git).
-6. Para visualizar no site privado, revise e publique pelo Git:
+6. Para visualizar na demonstração hospedada, revise e publique pelo Git:
 
    ```powershell
    git add career_data/games.csv
@@ -241,7 +266,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 - `.streamlit/config.toml` e `assets/career.css`: tema e adaptação visual do painel.
 - `career_import.py`: leitura da exportação CSV, prévia, validação, fusão e backup.
 - `update_app.py` e `Atualizar_NBA.cmd`: atualizador visual exclusivamente local.
-- `career_data/games.csv` e `career_data/awards.csv`: snapshot aprovado para uso privado.
+- `career_data/games.csv` e `career_data/awards.csv`: snapshot de estatísticas do save.
 - `app.py`: filtros, abas, formulários, tabelas e indicadores.
 - `nba_core.py`: regras coletivas e persistência de jogos.
 - `player_core.py`: regras individuais e persistência de estatísticas.
@@ -253,7 +278,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 - `data/games_2003-04_v02.db`: banco utilizado pela V0.2.
 - `data/`: dados pessoais fora do Git por padrão.
 
-## Demonstração privada na nuvem
+## Demonstração na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
 A V1.1.0 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
@@ -266,10 +291,11 @@ Para testar localmente a mesma versão da nuvem:
 .\.venv\Scripts\python.exe -m streamlit run demo_app.py --server.address 127.0.0.1 --server.port 8502 --browser.gatherUsageStats false
 ```
 
-Configuração da hospedagem: repositório privado `matheus-barross/nba-analytics`,
-branch `main`, arquivo de entrada `demo_app.py` e Python 3.13. O acesso deve ser
-restrito aos e-mails convidados pelo proprietário no Streamlit. Não há chaves
-de API nem credenciais no repositório.
+Configuração da hospedagem: repositório `matheus-barross/nba-analytics`,
+branch `main`, arquivo de entrada `demo_app.py` e Python 3.13. A demonstração é somente leitura.
+O conteúdo versionado pode ser consultado por qualquer visitante quando o repositório estiver público;
+não publique credenciais, planilhas brutas, dados pessoais ou backups. Não há chaves de API
+nem credenciais no repositório.
 
 ## Regras do painel de carreira
 
