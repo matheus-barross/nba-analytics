@@ -19,10 +19,12 @@ class CareerTests(unittest.TestCase):
         cls.games, cls.awards = load_career()
 
     def test_campaigns_and_scores(self):
-        self.assertGreaterEqual(len(self.games), 185)
+        self.assertGreaterEqual(len(self.games), 201)
         results = season_summary(self.games)
         archived = results[results.season.eq("2003-04")]
         self.assertEqual(list(zip(archived.games, archived.wins, archived.losses)), [(82, 75, 7), (17, 16, 1)])
+        second = results[results.season.eq("2004-05")]
+        self.assertEqual(list(zip(second.games, second.wins, second.losses)), [(82, 77, 5), (20, 16, 4)])
         self.assertEqual(results.games.sum(), len(self.games))
         self.assertEqual(team_summary(self.games)["wins"], int(self.games.team_points.gt(self.games.opp_points).sum()))
         self.assertTrue((results.games == results.wins + results.losses).all())

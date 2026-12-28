@@ -1,4 +1,4 @@
-# NBA Analytics - V1.1.0
+# NBA Analytics - V1.1.1
 
 Projeto de portfólio de **Matheus Barros**: aplicação de análise esportiva para acompanhar uma carreira fictícia no NBA 2K (MyCareer Eras), unindo análise de dados, indicadores interativos, validação e versionamento.
 
@@ -15,7 +15,7 @@ Python 3.13 · Streamlit · pandas · Altair · SQLite · Git · unittest
 - Governança de dados: distinção entre valores ausentes, reconstruídos e estimados; comparações pareadas e métricas ponderadas.
 - Separação entre demonstração somente leitura, atualizadores locais, regras analíticas e testes automatizados.
 
-O checkpoint V1.1.0 inclui **185 jogos, 13 checkpoints de Scout e 69 testes automatizados aprovados** (18/12/2026). O histórico acompanha o progresso do save, não uma base ao vivo da NBA.
+O checkpoint V1.1.1 inclui **201 jogos, 15 checkpoints de Scout e 69 testes automatizados aprovados** (28/12/2026), com as duas primeiras temporadas concluídas. O histórico acompanha o progresso do save, não uma base ao vivo da NBA.
 
 ## Executar a demonstração localmente
 
@@ -52,8 +52,8 @@ No PowerShell, dentro da pasta `nba-analytics`:
 
 O diagnóstico identifica a versão, as campanhas, o último jogo, a cobertura e as
 lacunas numéricas. Não substitui a conferência dos resultados com a planilha original.
-No lançamento: 185 jogos (172–13), 54 mandos conhecidos e 18 registros de conquistas
-(15 conquistados, dois em disputa e um não conquistado). Os números são um checkpoint
+Na V1.1.1: 201 jogos (184–17), 70 mandos conhecidos e 18 registros de conquistas
+(17 conquistados e um não conquistado). Os números são um checkpoint
 e mudam com a atualização dos dados. A versão aparece no alto do painel.
 
 Se a hospedagem mostrar a versão anterior após o push, recarregue a página (Ctrl+F5).
@@ -62,8 +62,8 @@ Não há necessidade de excluir ou recriar a aplicação. Veja o [histórico de 
 
 ## Painel de carreira
 
-- Snapshot inicial da V0.5: 185 partidas, 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
-  e 86 da campanha 2004-05 (77–5 na regular, 4–0 nos playoffs).
+- Snapshot V1.1.1: 201 partidas, 99 da campanha 2003-04 (75–7 na regular, 16–1 nos playoffs)
+  e 102 da campanha 2004-05 (77–5 na regular, 16–4 nos playoffs). Duas temporadas completas e dois títulos.
 - Oito abas: desempenho coletivo, meu jogador, rivais, franquias, companheiros, sala de troféus, recordes e histórico e dados.
 - Filtros de temporada, fase, adversário e mando de quadra; séries de playoffs,
   comparações individuais, recordes, metas e ranking de companheiros por score MVP.
@@ -77,9 +77,9 @@ Não há necessidade de excluir ou recriar a aplicação. Veja o [histórico de 
   (Registro direto, Reconstruído de prints, Reconstruído parcial, Estimado, Desconhecido).
   A classificação inicial foi reconciliada por temporada/fase/jogo, adversário, resultado
   e ambos os placares com a planilha de carreira. Não foram alterados placares ou estatísticas.
-- 26 jogos manuais, 62 simulados e 97 desconhecidos; exemplos inferidos por minutos permanecem
+- 37 jogos manuais, 67 simulados e 97 desconhecidos; exemplos inferidos por minutos permanecem
   desconhecidos. Há 7 jogos explicitamente estimados, 32 reconstruídos de prints e 4 parciais.
-  Origem desconhecida não é sinônimo de registro direto. O histórico completo preserva 185 jogos.
+  Origem desconhecida não é sinônimo de registro direto. O histórico completo preserva 201 jogos.
 - Por padrão, a aba Recordes exclui jogos estimados das marcas e sequências; a seleção
   `Todas` restaura a base completa. Lacunas quebram sequências. Totais acumulados e sala
   de troféus mantêm o legado completo, com origem explícita na tabela de recordes.
@@ -89,7 +89,7 @@ Não há necessidade de excluir ou recriar a aplicação. Veja o [histórico de 
   Rivais: evolução de médias pareadas por campanha/fase de um atleta. Ambos respeitam
   modalidade e origem, mas não o filtro geral de temporada ou adversário.
 - Histórico e dados: cobertura por temporada/fase, partidas a revisar, linha do tempo de
-  recordes não estimados e conquistas confirmadas, mais eventos manuais. Scout: 13 checkpoints
+  recordes não estimados e conquistas confirmadas, mais eventos manuais. Scout: 15 checkpoints
   originais, notas internas e campanha posterior; não são probabilidades ou notas oficiais.
 - Narrativas, recomendações e notas privadas da planilha não integram o snapshot. A data
   do Scout é a data de elaboração do relatório, não a data fictícia de uma partida no save.
@@ -281,7 +281,7 @@ requer internet; o uso é local e dispensa contas, chaves de API e hospedagem.
 ## Demonstração na nuvem
 
 O arquivo `demo_app.py` é a entrada para hospedagem no Streamlit Community Cloud.
-A V1.1.0 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
+A V1.1.1 usa somente os CSVs aprovados da pasta `career_data/` e não acessa o banco
 SQLite local. Os arquivos anteriores de `demo_data/` são mantidos como referência
 para testes de regressão. Não há cadastro ou exclusão de partidas na demonstração.
 
@@ -306,14 +306,14 @@ nem credenciais no repositório.
 - A comparação individual de cada indicador utiliza apenas jogos com ambos os dados
   disponíveis. FG% usa FGM/FGA acumulados, e não média simples dos percentuais.
 - Score MVP = impacto médio × raiz quadrada do total de registros como destaque.
-  O ranking de 2004-05 inclui a primeira rodada, reproduzindo o total de 73 registros
-  de Kobe Bryant e score 342,5. O recorte exclusivamente regular contém 70 destaques.
+  O ranking completo de 2004-05 inclui os 20 jogos de playoffs, com 84 registros
+  de Kobe Bryant e score 365,9. O recorte exclusivamente regular contém 70 destaques.
 - Abreviações inequívocas de nomes foram unificadas (p. ex. K. Bryant, D. Nowitzki).
   Abreviações ambíguas permanecem como na fonte. Um texto no campo de impacto de
   Elton Brand (jogo 30 de 2003-04) foi tratado como dado ausente.
 - Conquistas centrais e extras provêm do resumo de temporadas, sala de troféus e
   tracker oficial da planilha. As lideranças de 2004-05 utilizam o checkpoint
-  aceito no jogo 81/82; título e MVP das Finais ainda estão em disputa.
+  aceito no jogo 81/82; título e MVP das Finais foram confirmados pelo jogador após a final contra Washington (4–2).
 - Campos vazios não viram zeros. Os 99 placares e estatísticas individuais da
   versão anterior são reconciliados por testes automatizados.
 - Nenhuma API, IA integrada, assinatura adicional, credencial ou planilha original
@@ -335,6 +335,6 @@ nem credenciais no repositório.
 
 ## Próximas etapas
 
-Incorporar novas rodadas dos playoffs usando o atualizador, coletar feedback de
-usuários convidados e revisar melhorias a partir do uso real. A V1.1.0 amplia o
-checkpoint estável da V1.0.0, sem substituir o histórico das versões anteriores.
+Incorporar novas temporadas usando o atualizador, coletar feedback de
+usuários e revisar melhorias a partir do uso real. A V1.1.1 conclui as duas
+primeiras campanhas, sem substituir o histórico das versões anteriores.

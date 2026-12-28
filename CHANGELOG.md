@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.1.1 — 28/12/2026
+
+- Encerramento de 2004-05: 16 novos jogos (11 manuais, 5 simulados), sem divergências com os 185 registros anteriores. Carreira: 201 jogos, 184 vitórias e 17 derrotas.
+- Bicampeonato e segundo MVP das Finais confirmados; 15 checkpoints numéricos de Scout reconciliados com os jogos.
+- Recordes e rankings recalculados a partir do snapshot, incluindo 27 rebotes contra Washington e 84 destaques de Kobe Bryant em 2004-05.
+- Sem novas dependências, alterações na planilha original ou publicação de notas privadas.
+
 ## 1.1.0 — 18/12/2026
 
 - Evolução analítica após feedback funcional da V1.0.0: classificação de modalidades e origens, qualidade dos dados, séries de playoffs, rivalidades históricas, médias móveis, linha do tempo e Scouts.

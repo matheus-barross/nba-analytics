@@ -77,7 +77,12 @@ class AnalysisV11Tests(unittest.TestCase):
         self.assertEqual(last.record_actual, "74–5")
         self.assertEqual(last.later_games, len(self.games[self.games.season.eq("2004-05")]) - 79)
         self.assertEqual(last.mvp_result, "Conquistado")
-        self.assertEqual(last.title_result, "Em disputa")
+        self.assertEqual(last.title_result, "Conquistado")
+        end = outcomes[(outcomes.season.eq("2004-05")) & outcomes.report.eq(6)].iloc[0]
+        self.assertEqual(end.checkpoint, 102)
+        self.assertEqual(end.record_actual, "93–9")
+        self.assertEqual(end.later_games, 0)
+        self.assertTrue(outcomes.check_status.eq("Recorde reconciliado").all())
 
     def test_new_scout_export_drops_private_text_and_preserves_history(self):
         text = io.StringIO()
