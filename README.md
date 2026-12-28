@@ -292,7 +292,8 @@ Para testar localmente a mesma versão da nuvem:
 ```
 
 Configuração da hospedagem: repositório `matheus-barross/nba-analytics`,
-branch `main`, arquivo de entrada `demo_app.py` e Python 3.13. A demonstração é somente leitura.
+branch `main`, arquivo de entrada `demo_app.py` e Python 3.14 no Streamlit Community Cloud
+(verificado em 28/12/2026; o ambiente local foi testado com Python 3.13). A demonstração é somente leitura.
 O conteúdo versionado pode ser consultado por qualquer visitante quando o repositório estiver público;
 não publique credenciais, planilhas brutas, dados pessoais ou backups. Não há chaves de API
 nem credenciais no repositório.
